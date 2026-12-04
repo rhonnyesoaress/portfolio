@@ -1,0 +1,549 @@
+{
+  "meta": {
+    "lang": "en",
+    "title": "Rhonnye Wendell | Full Stack, Data and AI",
+    "description": "Rhonnye Wendell's portfolio: Full Stack developer, application support, data engineering, data science and AI Engineer. Production systems for the public health service in Paraíba, Brazil."
+  },
+  "nav": {
+    "about": "About",
+    "roles": "Roles",
+    "experience": "Experience",
+    "projects": "Projects",
+    "contact": "Contact",
+    "extension": "Outreach"
+  },
+  "hero": {
+    "name": "Rhonnye Wendell",
+    "ctaPrimary": {
+      "label": "See projects",
+      "href": "#projetos"
+    },
+    "ctaCv": "Download CV",
+    "result": "I build production web systems for Paraíba's public health service, geospatial data pipelines, and LLM applications.",
+    "photoAlt": "Class of the IA Para Todos outreach project at Escola Municipal Mestre Sivuca"
+  },
+  "about": {
+    "title": "About",
+    "paragraphs": [
+      "I'm a Computer Science student at UFPB, graduating in December 2026. Since 2025 I've worked on two projects at once: building web systems for the public health service of Paraíba (SUS⁠-⁠PB) at PET-Saúde Digital, and working with the state's environmental data at BioInova.",
+      "At PET-Saúde I build and maintain NEO LIS PET Saúde, which tracks newborn blood-spot screening samples end to end, and Saúde em Dia, used by patients of a family health unit. I handle the database, the application, container deployment and monitoring.",
+      "At BioInova I integrate Google Earth Engine and the IBGE API in Python to consolidate 41 years of land use and land cover data (MapBiomas) across all 223 municipalities of Paraíba. The results are on the project's official interactive map."
+    ]
+  },
+  "roles": {
+    "title": "Roles",
+    "subtitle": "The five tracks share Python, SQL and end-to-end delivery.",
+    "items": [
+      {
+        "id": "fullstack",
+        "title": "Full Stack",
+        "summary": "Complete web applications, from database modeling to the interface and deployment.",
+        "stack": [
+          "Python",
+          "Flask",
+          "Jinja",
+          "JavaScript",
+          "HTML/CSS",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "short": "Full Stack"
+      },
+      {
+        "id": "support",
+        "title": "Application Support",
+        "summary": "Corrective and evolutionary maintenance, monitoring and documentation of systems in use.",
+        "stack": [
+          "Python",
+          "SQL",
+          "Linux",
+          "Git",
+          "Docker",
+          "Uptime Kuma",
+          "PostgreSQL"
+        ],
+        "short": "Support"
+      },
+      {
+        "id": "data-engineering",
+        "title": "Data Engineering",
+        "summary": "Extracting, cleaning and consolidating data from different sources into analysis-ready datasets.",
+        "stack": [
+          "Python",
+          "SQL",
+          "Pandas",
+          "NumPy",
+          "PostgreSQL",
+          "Google Earth Engine",
+          "ETL"
+        ],
+        "short": "Data Eng."
+      },
+      {
+        "id": "data-science",
+        "title": "Data Science",
+        "summary": "Cleaning and feature engineering on geospatial data, biomass models and deforestation indicators.",
+        "stack": [
+          "Python",
+          "Scikit-learn",
+          "XGBoost",
+          "TensorFlow",
+          "Pandas",
+          "Plotly",
+          "Power BI"
+        ],
+        "short": "Data Science"
+      },
+      {
+        "id": "ai-engineer",
+        "title": "AI Engineer",
+        "summary": "LLM applications: API calls, structured outputs and cost control. Under study, with code on GitHub.",
+        "stack": [
+          "Python",
+          "Ollama",
+          "Llama 3.2",
+          "Gemini",
+          "Pydantic",
+          "requests",
+          "Prompt engineering"
+        ],
+        "short": "AI Engineer"
+      }
+    ],
+    "link": "Filter projects"
+  },
+  "experience": {
+    "title": "Experience",
+    "current": "Present",
+    "items": [
+      {
+        "role": "Full Stack Developer",
+        "org": "PET-Saúde Digital",
+        "context": "UFPB & SUS⁠-⁠PB",
+        "period": "Jul 2025 – Present",
+        "bullets": [
+          "I develop and maintain NEO LIS PET Saúde, which tracks newborn blood-spot screening samples end to end in the Paraíba public health service, including the Parents' Portal, using Python, Flask, Jinja and an HTML, CSS and JavaScript interface.",
+          "I implemented authentication and role-based access, with permissions per user type for each step of the sample workflow.",
+          "I designed the relational database in PostgreSQL (modeling, relationships and queries), hosted in the cloud on Neon.",
+          "I integrated the ViaCEP API via fetch to autofill the address at registration, removing a manual step prone to typing errors.",
+          "I containerized the application with Docker and Docker Compose, published it through Cloudflare and built the /health endpoint (JSON) used for Docker's healthcheck and Uptime Kuma monitoring.",
+          "I built Saúde em Dia, where users of the USF Tito Silva health unit look up guidance by comorbidity, vaccination card, prescribed medications and doctors' schedules.",
+          "I work with Git/GitHub (branches, pull requests and code review), gather requirements from healthcare professionals and wrote the documentation for both systems."
+        ],
+        "tags": [
+          "Python",
+          "Flask",
+          "PostgreSQL",
+          "Docker",
+          "Cloudflare",
+          "JavaScript"
+        ]
+      },
+      {
+        "role": "Data Scientist",
+        "org": "BIOINOVA",
+        "context": "ARIA Laboratory & FAPESQ",
+        "period": "Aug 2025 – Present",
+        "bullets": [
+          "I develop the Python integration with the Google Earth Engine API to extract, process and aggregate 41 years of the MapBiomas historical series (1985–2025), consolidating data for the 223 municipalities of Paraíba.",
+          "I integrated the IBGE API to bring in socioeconomic information about the municipalities and complement the environmental analysis.",
+          "I cleaned, transformed and engineered features from environmental and geospatial data, building the dataset used to train above-ground biomass prediction models (XGBoost, Random Forest and Linear Regression).",
+          "Results are published in the deforestation tab of the official interactive BioInova map (SECTIES⁠-⁠PB)."
+        ],
+        "tags": [
+          "Python",
+          "Google Earth Engine",
+          "MapBiomas",
+          "IBGE",
+          "XGBoost",
+          "Pandas"
+        ],
+        "link": {
+          "href": "https://bioinova.secties.pb.gov.br/mapa"
+        }
+      }
+    ]
+  },
+  "projects": {
+    "title": "Projects",
+    "labels": {
+      "repo": "Repository",
+      "demo": "View live",
+      "all": "All",
+      "filterLabel": "Filter projects by role",
+      "inspect": "Inspect pipeline & stack",
+      "internal": "Internal code · SUS⁠-⁠PB",
+      "others": "More repositories",
+      "stack": "Stack",
+      "map": "View official map (SECTIES⁠-⁠PB)"
+    },
+    "items": [
+      {
+        "id": "neo-lis",
+        "featured": true,
+        "title": "NEO LIS PET Saúde",
+        "kicker": "SUS Paraíba · PET-Saúde Digital",
+        "description": "Web system that tracks newborn blood-spot screening samples end to end, with a Parents' Portal, role-based authentication and automatic address lookup via ViaCEP. It runs in containers, with a /health endpoint monitored by Uptime Kuma and deployment through Cloudflare.",
+        "tags": [
+          "Flask",
+          "Jinja",
+          "PostgreSQL (Neon)",
+          "Docker Compose",
+          "Cloudflare",
+          "Uptime Kuma",
+          "ViaCEP"
+        ],
+        "repo": null,
+        "demo": null,
+        "trace": [
+          {
+            "label": "Intake",
+            "text": "ViaCEP via fetch fills in the address at registration; interface in Flask and Jinja."
+          },
+          {
+            "label": "Flow",
+            "text": "PostgreSQL (Neon) and role-based authentication at every sample step."
+          },
+          {
+            "label": "Operation",
+            "text": "Docker Compose, Cloudflare and a /health endpoint monitored by Uptime Kuma."
+          },
+          {
+            "label": "Delivery",
+            "text": "Parents' Portal, in Paraíba's public health service."
+          }
+        ]
+      },
+      {
+        "id": "saude-em-dia",
+        "featured": true,
+        "title": "Saúde em Dia",
+        "kicker": "USF Tito Silva · PET-Saúde Digital",
+        "description": "Application for health unit users to look up guidance by comorbidity, vaccination card, prescribed medications and doctors' schedules.",
+        "tags": [
+          "Flask",
+          "PostgreSQL",
+          "JavaScript"
+        ],
+        "repo": null,
+        "demo": null,
+        "trace": [
+          {
+            "label": "Requirements",
+            "text": "Requirements gathered with health professionals at USF Tito Silva."
+          },
+          {
+            "label": "Base",
+            "text": "PostgreSQL and Flask."
+          },
+          {
+            "label": "Lookup",
+            "text": "Guidance by comorbidity, vaccination card, prescribed medication and doctors' schedule."
+          }
+        ]
+      },
+      {
+        "id": "bioinova",
+        "featured": true,
+        "title": "BioInova: deforestation in Paraíba",
+        "kicker": "ARIA Laboratory · FAPESQ",
+        "description": "Python integration with Google Earth Engine and the IBGE API to consolidate the 1985–2025 MapBiomas series across Paraíba's 223 municipalities. The results feed the deforestation tab of the project's official interactive map.",
+        "tags": [
+          "Python",
+          "Google Earth Engine",
+          "MapBiomas",
+          "IBGE",
+          "Geospatial"
+        ],
+        "repo": null,
+        "demo": "https://bioinova.secties.pb.gov.br/mapa",
+        "trace": [
+          {
+            "label": "Extraction",
+            "text": "Google Earth Engine and the IBGE API, in Python."
+          },
+          {
+            "label": "Series",
+            "text": "41 years of MapBiomas, from 1985 to 2025."
+          },
+          {
+            "label": "Aggregation",
+            "text": "223 municipalities of Paraíba, with IBGE socioeconomic data."
+          },
+          {
+            "label": "Publication",
+            "text": "Deforestation tab of the official BioInova map (SECTIES⁠-⁠PB)."
+          }
+        ]
+      },
+      {
+        "id": "ai-engieneer",
+        "featured": true,
+        "title": "ai-engieneer",
+        "kicker": "AI Engineer · ongoing studies",
+        "description": "LLM experiments in Python. I call a local model (Llama 3.2 via Ollama) and a cloud model (Gemini) through the same OpenAI-compatible request format, with streamed responses, token usage tracking and per-provider cost calculation. In another script, I ask the model for JSON output following a Pydantic schema and validate the response before using it.",
+        "tags": [
+          "Python",
+          "Ollama",
+          "Llama 3.2",
+          "Gemini",
+          "Pydantic",
+          "Streaming",
+          "Structured output"
+        ],
+        "repo": "https://github.com/rhonnyesoaress/ai-engieneer",
+        "demo": null,
+        "trace": [
+          {
+            "label": "Contract",
+            "text": "Python request in the OpenAI-compatible API format."
+          },
+          {
+            "label": "Execution",
+            "text": "Llama 3.2 (Ollama) and Gemini, with streamed responses."
+          },
+          {
+            "label": "Validation",
+            "text": "JSON output validated by a Pydantic schema."
+          },
+          {
+            "label": "Audit",
+            "text": "Token counts and cost per provider."
+          }
+        ]
+      },
+      {
+        "id": "antifraude",
+        "featured": false,
+        "title": "Antifraud Engine (POC)",
+        "kicker": "Distributed Systems Engineering course",
+        "description": "Architecture proposal for an antifraud engine with scoring, quarantine (SAGA orchestrator), notification and admin panel services. The repository holds ADRs, C4 diagrams, the technology stack document and a Docker Compose file with Postgres and Redis. The application services are planned but don't have code yet.",
+        "tags": [
+          "Architecture",
+          "C4",
+          "ADR",
+          "FastAPI",
+          "Docker Compose",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "repo": "https://github.com/rhonnyesoaress/antifraude_minimoviavel",
+        "demo": null
+      },
+      {
+        "id": "klaiver",
+        "featured": false,
+        "title": "Klaiver Advocacia website",
+        "kicker": "Institutional website",
+        "description": "Institutional website for a law firm in João Pessoa (Labor, Social Security and Civil law), deployed on Vercel.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Vercel"
+        ],
+        "repo": "https://github.com/rhonnyesoaress/klaiver-advocacia",
+        "demo": "https://klaiver-advocacia.vercel.app"
+      },
+      {
+        "id": "machine-learning",
+        "featured": false,
+        "title": "Machine Learning: medical image classification",
+        "kicker": "Machine Learning Paradigms course",
+        "description": "Practical exam in which I trained models to classify cancer images as malignant or benign, using dimensionality reduction (PCA), KNN, Decision Tree and MLP, evaluated with F1-score, ROC curve and confusion matrix, plus KMeans.",
+        "tags": [
+          "Python",
+          "Scikit-learn",
+          "PCA",
+          "KNN",
+          "MLP",
+          "Jupyter"
+        ],
+        "repo": "https://github.com/rhonnyesoaress/Machine-Learning",
+        "demo": null
+      },
+      {
+        "id": "deeplearning",
+        "featured": false,
+        "title": "Deep Learning",
+        "kicker": "Exercise set",
+        "description": "Notebook with the deep neural networks exercise set from my degree.",
+        "tags": [
+          "Python",
+          "Neural Networks",
+          "Jupyter"
+        ],
+        "repo": "https://github.com/rhonnyesoaress/deeplearning",
+        "demo": null
+      }
+    ]
+  },
+  "education": {
+    "title": "Education",
+    "items": [
+      {
+        "degree": "B.Sc. in Computer Science",
+        "institution": "Federal University of Paraíba (UFPB)",
+        "period": "Jan 2023 – Dec 2026",
+        "location": "João Pessoa – PB"
+      },
+      {
+        "degree": "Technical Diploma in Accounting (integrated with high school)",
+        "institution": "Federal Institute of Paraíba (IFPB)",
+        "period": "Jan 2019 – Dec 2021",
+        "location": "João Pessoa – PB"
+      }
+    ]
+  },
+  "extension": {
+    "title": "Outreach",
+    "items": [
+      {
+        "org": "AWS Student Builder Group League – UFPB",
+        "period": "2026 – Present",
+        "description": "UFPB student league focused on AWS cloud computing, with study sessions, hands-on labs and preparation for the AWS Certified Cloud Practitioner certification."
+      },
+      {
+        "role": "Outreach instructor",
+        "org": "IA Para Todos (AI for Everyone) – PROEX/UFPB",
+        "period": "Aug 2024 – Jul 2025",
+        "description": "I taught weekly classes on Programming, Artificial Intelligence and Digital Tools for a year to 20 third-year high school students at Escola Municipal Mestre Sivuca. I wrote handbooks and hands-on activities on generative AI (ChatGPT, prompt engineering and presentation generators) and introductory programming, encouraging critical and responsible use of technology."
+      }
+    ]
+  },
+  "skills": {
+    "title": "Skills",
+    "groups": [
+      {
+        "name": "Languages",
+        "items": [
+          "Python",
+          "JavaScript",
+          "SQL",
+          "Java",
+          "C",
+          "HTML",
+          "CSS"
+        ]
+      },
+      {
+        "name": "Back-end & Web",
+        "items": [
+          "Flask",
+          "Jinja",
+          "HTTP routes (GET/POST)",
+          "REST/JSON APIs",
+          "Authentication and role-based access control"
+        ]
+      },
+      {
+        "name": "Databases",
+        "items": [
+          "PostgreSQL",
+          "MySQL",
+          "Neon (serverless PostgreSQL)",
+          "Relational modeling",
+          "SQL queries"
+        ]
+      },
+      {
+        "name": "Data & Geospatial",
+        "items": [
+          "Pandas",
+          "NumPy",
+          "ETL",
+          "Google Earth Engine",
+          "Geospatial data",
+          "Jupyter Notebook",
+          "Power BI",
+          "Plotly",
+          "Matplotlib"
+        ]
+      },
+      {
+        "name": "Machine Learning and AI",
+        "items": [
+          "Scikit-learn",
+          "XGBoost",
+          "Random Forest",
+          "TensorFlow",
+          "SVM",
+          "KNN",
+          "Neural Networks",
+          "LLMs and prompt engineering",
+          "Ollama",
+          "Pydantic"
+        ]
+      },
+      {
+        "name": "DevOps & Reliability",
+        "items": [
+          "Git/GitHub",
+          "Docker",
+          "Docker Compose",
+          "Linux",
+          "Cloudflare",
+          "Uptime Kuma",
+          "Scrum/Kanban",
+          "Requirements gathering",
+          "Code review",
+          "Documentation",
+          "Multidisciplinary teams"
+        ]
+      }
+    ],
+    "learning": {
+      "title": "Currently learning",
+      "items": [
+        "AWS (Cloud Practitioner)",
+        "Apache Airflow",
+        "Meltano",
+        "Embulk",
+        "Kubernetes",
+        "Azure Data Factory"
+      ]
+    }
+  },
+  "languages": {
+    "title": "Languages",
+    "items": [
+      {
+        "name": "Portuguese",
+        "level": "Native"
+      },
+      {
+        "name": "English",
+        "level": "Advanced"
+      },
+      {
+        "name": "French",
+        "level": "Basic"
+      }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "text": "I'm looking for my first junior developer position in Full Stack, Application Support, Data or AI. If you have an opening or a project, write to me.",
+    "email": "rhonnyesoaress@gmail.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com/in/rhonnye-wendell"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/rhonnyesoaress"
+      }
+    ],
+    "location": "João Pessoa, Brazil · Remote",
+    "copy": "Copy email",
+    "copied": "Copied"
+  },
+  "footer": {
+    "rights": "© 2026 Rhonnye Wendell",
+    "backToTop": "Back to top"
+  },
+  "ui": {
+    "langGroup": "Select language"
+  }
+}
