@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, Copy, Database } from 'lucide-react'
+import { useContext } from 'react'
+import { ArrowUpRight, ChevronDown, Database } from 'lucide-react'
 import { useI18n, type Lang } from '../i18n'
 import { PROJECT_ROLES, useRole } from '../role'
 import { PanelCtx, Section, Stack } from './ui'
@@ -40,10 +40,13 @@ export function About() {
             <h3 className="font-display text-xl font-semibold text-ink">{t.education.title}</h3>
             <dl className="mt-4 space-y-4">
               {t.education.items.map(e => (
-                <div key={e.degree}>
-                  <dt className="text-base font-medium text-ink">{e.degree}</dt>
-                  <dd className="text-sm text-ink-muted"><span translate="no">{e.institution}</span> · <span className="whitespace-nowrap">{e.location}</span></dd>
-                  <dd className="text-sm tabular-nums text-ink-muted">{e.period}</dd>
+                <div key={e.degree} className="flex items-center gap-4">
+                  <img src={e.institution.includes('IFPB') ? '/logos/ifpb.svg' : '/logos/ufpb.svg'} alt="" width={48} height={56} loading="lazy" decoding="async" className="h-14 w-12 shrink-0 object-contain" />
+                  <div className="min-w-0">
+                    <dt className="text-base font-medium text-ink">{e.degree}</dt>
+                    <dd className="text-sm text-ink-muted"><span translate="no">{e.institution}</span> · <span className="whitespace-nowrap">{e.location}</span></dd>
+                    <dd className="text-sm tabular-nums text-ink-muted">{e.period}</dd>
+                  </div>
                 </div>
               ))}
             </dl>
@@ -251,13 +254,13 @@ export function Extension() {
 function TechTile({ name }: { name: string }) {
   const tech = techOf(name)
   if (tech.kind === 'concept') return null
-  // moldura igual para todas as logos: mesmo tamanho, mesmo respiro e centralizadas
+  // logo direto na caixa, fundo transparente, numa área fixa de 32px para todas alinharem
   return (
     <li className="flex min-h-14 min-w-0 items-center gap-3 rounded-xl border border-border bg-white px-3 py-2">
-      <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border ${tech.kind === 'logo' && tech.light ? 'border-transparent bg-night' : 'border-border/70 bg-surface'}`}>
-        {tech.kind === 'logo' && <svg viewBox="0 0 24 24" className="block h-6 w-6" focusable="false"><path d={tech.icon.path} fill={`#${tech.icon.hex}`} /></svg>}
-        {tech.kind === 'img' && <img src={tech.src} alt="" width={28} height={28} loading="lazy" decoding="async" className="block h-7 w-[34px] object-contain" />}
-        {tech.kind === 'sql' && <Database className="block h-6 w-6 text-[#336791]" strokeWidth={2} />}
+      <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center">
+        {tech.kind === 'logo' && <svg viewBox="-0.5 -0.5 25 25" className="block h-7 w-7 overflow-visible" focusable="false"><path d={tech.icon.path} fill={`#${tech.icon.hex}`} {...(tech.light ? { stroke: '#19233D', strokeWidth: 0.9, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {})} /></svg>}
+        {tech.kind === 'img' && <img src={tech.src} alt="" width={28} height={28} loading="lazy" decoding="async" className="block h-8 w-8 object-contain" />}
+        {tech.kind === 'sql' && <Database className="block h-7 w-7 text-[#336791]" strokeWidth={2} />}
       </span>
       <span translate="no" className="min-w-0 text-sm font-medium leading-tight text-ink">{name}</span>
     </li>
@@ -293,32 +296,19 @@ export function Skills() {
 
 export function Contact() {
   const { t } = useI18n()
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    if (!done) return
-    const id = window.setTimeout(() => setDone(false), 2000)
-    return () => clearTimeout(id)
-  }, [done])
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(t.contact.email); setDone(true) } catch { /* sem clipboard */ }
-  }
   const row = 'flex min-h-12 items-center justify-between py-2 text-base font-medium text-ink hover:text-accent'
   return (
     <Section id="contato" title={t.contact.title} className="py-20 sm:py-24">
       <div className="mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-[1.25fr_0.75fr]">
         <div className="min-w-0">
           <p className="max-w-[60ch] text-base text-pretty text-ink-muted">{t.contact.text}</p>
-          <p className="mt-6">
-            <a href={`mailto:${t.contact.email}`} className="editorial-link inline-flex min-h-12 items-center break-all font-display text-2xl font-semibold">{t.contact.email}</a>
-          </p>
-          <button type="button" onClick={copy} className="btn-base btn-primary mt-6">
-            {done ? <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden /> : <Copy className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />}
-            {done ? t.contact.copied : t.contact.copy}
-          </button>
-          <span aria-live="polite" className="sr-only">{done ? t.contact.copied : ''}</span>
         </div>
         <div className="min-w-0 border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
           <div className="divide-y divide-border">
+            <a href={`mailto:${t.contact.email}`} className={row}>
+              <span>E-mail</span>
+              <span translate="no" className="min-w-0 break-all text-right text-sm text-ink-muted">{t.contact.email}</span>
+            </a>
             {t.contact.links.map(l => (
               <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.ariaLabel} className={row}>
                 <span translate="no">{l.label}</span>
