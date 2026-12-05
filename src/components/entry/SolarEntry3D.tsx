@@ -88,7 +88,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       cb.current.onFail()
       return
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.75 : 2)) // celular: poupa GPU e bateria
     renderer.setClearColor(0x000000, 0)
 
     const scene = new Scene()
@@ -223,12 +223,20 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       sunLight.target.position.set(cur.tx, cur.ty, cur.tz)
     }
 
+    // tela em pé (celular): câmera mais alta, órbitas mais redondas ocupando a altura
+    const portrait = () => H > W * 1.1
+    const defEl = () => (portrait() ? 1.25 : DEF.el)
+    let elInit = false
+    // tamanho dos corpos: maiores em tela em pé, para dar para tocar (as órbitas não mudam)
+    let bodyK = 1
+    const applyBodyK = () => { bodyK = portrait() && W < 768 ? 1.45 : 1; for (const k in pivots) if (k !== 'sobre' || bodyK) pivots[k].pivot.scale.setScalar(bodyK) }
     function overview(): View { return { tx: 0, ty: 0, tz: 0, dist: fitDist, shift: 0 } }
     function focusView(id: AstroId): View | null {
       const b = bodies.find(x => x.spec.id === id)
       if (!b) return null
       b.pivot.getWorldPosition(wp)
-      const ext = b.spec.ring ? b.spec.r * 2.1 : b.spec.kind === 'sun' ? b.spec.r * 1.5 : b.spec.r * 1.2
+      const r = b.spec.r * bodyK
+      const ext = b.spec.ring ? r * 2.1 : b.spec.kind === 'sun' ? r * 1.5 : r * 1.2
       const frac = Math.min(0.5, 720 / Math.max(W, 1)) // painel: largura min(50%, 720px)
       return { tx: wp.x, ty: wp.y, tz: wp.z, dist: ext / 0.095, shift: W < 768 ? 0 : (frac * W) / 2 }
     }
@@ -251,7 +259,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       const sv = { ...cur }
       for (let k = 0; k < 6; k++) {
         cur = { tx: 0, ty: 0, tz: 0, dist: d, shift: 0 }
-        const sa = { ...ang }; ang.az = DEF.az; ang.el = DEF.el
+        const sa = { ...ang }; ang.az = DEF.az; ang.el = defEl()
         placeCamera(false)
         let mx = 1, my = 1
         for (const p of samples) {
@@ -384,7 +392,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         bd.mesh.getWorldPosition(wp)
         v3.copy(wp).project(camera)
         bd.px = (v3.x * 0.5 + 0.5) * W; bd.py = (-v3.y * 0.5 + 0.5) * H; bd.depth = v3.z
-        v3.copy(wp).addScaledVector(right, bd.spec.r).project(camera)
+        v3.copy(wp).addScaledVector(right, bd.spec.r * bodyK).project(camera)
         bd.pr = Math.abs((v3.x * 0.5 + 0.5) * W - bd.px)
         const el = linkRefs.current[bd.spec.id]
         if (el) {
@@ -550,6 +558,8 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       if (!W || !H) return
       renderer.setSize(W, H, false)
       camera.aspect = W / H
+      if (!elInit) { elInit = true; ang.el = tgt.el = defEl() }
+      applyBodyK()
       if (introT0 >= 0) endIntro()
       updateMask(); fit(); draw(); kick()
     }

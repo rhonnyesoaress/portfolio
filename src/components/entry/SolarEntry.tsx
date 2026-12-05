@@ -9,7 +9,6 @@ const SolarEntry3D = lazy(() => import('./SolarEntry3D'))
 
 function canUse3D() {
   try {
-    if (!matchMedia('(min-width: 768px)').matches) return false
     const c = navigator as Navigator & { connection?: { saveData?: boolean } }
     if (c.connection?.saveData) return false
     const cv = document.createElement('canvas')
@@ -24,16 +23,8 @@ function use3D() {
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (failed) { setOn(false); return }
-    const m = matchMedia('(min-width: 768px)')
-    let id = 0
-    const start = () => {
-      window.clearTimeout(id)
-      if (!m.matches) { setOn(false); return }
-      id = window.setTimeout(() => setOn(canUse3D()), 0) // primeira pintura não depende do 3D
-    }
-    start()
-    m.addEventListener('change', start)
-    return () => { window.clearTimeout(id); m.removeEventListener('change', start) }
+    const id = window.setTimeout(() => setOn(canUse3D()), 0) // primeira pintura não depende do 3D; celular também usa a cena 3D
+    return () => window.clearTimeout(id)
   }, [failed])
   return { on, fail: () => setFailed(true) }
 }
@@ -94,8 +85,8 @@ export default function SolarEntry() {
 
   return (
     <section id="inicio" tabIndex={-1} aria-labelledby="solar-heading" data-open={open ?? undefined}
-      className="scene relative min-h-svh bg-canvas outline-none md:h-[max(34rem,100svh)] md:overflow-hidden md:bg-space">
-      <div className="s3-wrap hidden md:block">
+      className={`scene relative min-h-svh outline-none md:h-[max(34rem,100svh)] md:overflow-hidden ${want3d ? 'h-svh overflow-hidden bg-space' : 'bg-canvas md:bg-space'}`}>
+      <div className={`s3-wrap ${want3d ? 'block' : 'hidden md:block'}`}>
         {want3d && (
           <Suspense fallback={null}>
             <SolarEntry3D stopped={stopped} reduced={reduced} open={open} onOpen={openAstro} onReady={() => {}} onFail={fail} />
@@ -132,9 +123,9 @@ export default function SolarEntry() {
         </nav>
       </div>
 
-      <div className="scene-ui mx-auto flex w-full max-w-[88rem] flex-col justify-between px-4 py-6 sm:px-6 md:pointer-events-none md:absolute md:inset-0 md:px-10 md:py-8">
+      <div className={`scene-ui mx-auto flex w-full max-w-[88rem] flex-col justify-between px-4 py-6 sm:px-6 md:pointer-events-none md:absolute md:inset-0 md:px-10 md:py-8 ${want3d ? 'pointer-events-none absolute inset-0' : ''}`}>
         <div data-dot-mask className="scene-head md:max-w-[34rem]"><EntryHeading /></div>
-        <AstroList className="my-8 md:hidden" onPick={openAstro} />
+        {!want3d && <AstroList className="my-8 md:hidden" onPick={openAstro} />}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-4 md:pointer-events-none md:border-ink/20">
           <div data-dot-mask className="hidden flex-wrap items-center gap-4 md:flex md:pointer-events-auto">
             <button type="button" aria-pressed={stopped} disabled={reduced} onClick={() => setPaused(p => !p)}
@@ -144,7 +135,7 @@ export default function SolarEntry() {
             </button>
             <p className="scene-hint hidden max-w-[52ch] text-sm font-medium text-ink xl:block">{t.solar.instruction}</p>
           </div>
-          <div data-dot-mask className="flex items-center gap-4 md:pointer-events-auto">
+          <div data-dot-mask className="pointer-events-auto flex items-center gap-4">
             <LangSwitch />
             <p className="text-sm tabular-nums text-ink">{t.footer.rights}</p>
           </div>
