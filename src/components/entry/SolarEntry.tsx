@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { ArrowLeft, Pause, Play } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import ScenePanel, { isAstroId } from './ScenePanel'
+import { LangSwitch } from '../Sections'
 import { AstroList, EntryHeading, PLANETS, STAR, TopoBody, type AstroId } from './shared'
 
 const SolarEntry3D = lazy(() => import('./SolarEntry3D'))
@@ -93,7 +94,7 @@ export default function SolarEntry() {
 
   return (
     <section id="inicio" tabIndex={-1} aria-labelledby="solar-heading" data-open={open ?? undefined}
-      className="scene relative min-h-[calc(100svh-4rem-1px)] bg-canvas outline-none md:h-[max(34rem,calc(100svh-4rem-1px))] md:overflow-hidden md:bg-space">
+      className="scene relative min-h-svh bg-canvas outline-none md:h-[max(34rem,100svh)] md:overflow-hidden md:bg-space">
       <div className="s3-wrap hidden md:block">
         {want3d && (
           <Suspense fallback={null}>
@@ -143,10 +144,19 @@ export default function SolarEntry() {
             </button>
             <p className="scene-hint hidden max-w-[52ch] text-sm font-medium text-ink xl:block">{t.solar.instruction}</p>
           </div>
-          <p data-dot-mask className="text-sm tabular-nums text-ink md:pointer-events-auto">{t.footer.rights}</p>
+          <div data-dot-mask className="flex items-center gap-4 md:pointer-events-auto">
+            <LangSwitch />
+            <p className="text-sm tabular-nums text-ink">{t.footer.rights}</p>
+          </div>
         </div>
       </div>
 
+      {open && (
+        <button type="button" onClick={close} aria-label={t.solar.close} title={t.solar.close}
+          className="btn-cartoon absolute left-6 top-6 z-30 hidden h-12 w-12 items-center justify-center md:inline-flex">
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.25} aria-hidden />
+        </button>
+      )}
       {open && <ScenePanel id={open} onGo={openAstro} onClose={close} />}
     </section>
   )

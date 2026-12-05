@@ -2,11 +2,11 @@ import { useId } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useI18n } from '../../i18n'
 
-export type AstroId = 'sobre' | 'atuacao' | 'experiencia' | 'projetos' | 'extensao' | 'contato'
+export type AstroId = 'sobre' | 'atuacao' | 'experiencia' | 'projetos' | 'competencias' | 'extensao' | 'contato'
 
 export type Astro = {
   id: AstroId
-  navKey: 'about' | 'roles' | 'experience' | 'projects' | 'extension' | 'contact'
+  navKey: 'about' | 'roles' | 'experience' | 'projects' | 'skills' | 'extension' | 'contact'
   r: number // raio da órbita no viewBox 512
   size: number // diâmetro do corpo (px)
   hit: number // alvo clicável (px)
@@ -21,8 +21,9 @@ export const PLANETS: Astro[] = [
   { id: 'atuacao', navKey: 'roles', r: 76, size: 32, hit: 48, start: -45, period: 56, fill: '#EFE6D5' },
   { id: 'experiencia', navKey: 'experience', r: 112, size: 32, hit: 48, start: 25, period: 72, fill: '#12A38C' },
   { id: 'projetos', navKey: 'projects', r: 152, size: 40, hit: 56, start: 150, period: 88, fill: '#F06A1D' },
-  { id: 'extensao', navKey: 'extension', r: 188, size: 32, hit: 48, start: -140, period: 104, fill: '#2B3A67' },
-  { id: 'contato', navKey: 'contact', r: 224, size: 32, hit: 48, start: 85, period: 120, fill: '#3F548A' },
+  { id: 'competencias', navKey: 'skills', r: 186, size: 32, hit: 48, start: -60, period: 98, fill: '#6B4E9B' },
+  { id: 'extensao', navKey: 'extension', r: 214, size: 32, hit: 48, start: -140, period: 108, fill: '#2B3A67' },
+  { id: 'contato', navKey: 'contact', r: 240, size: 32, hit: 48, start: 85, period: 122, fill: '#3F548A' },
 ]
 
 export const ALL_ASTROS: Astro[] = [STAR, ...PLANETS]
@@ -49,6 +50,11 @@ const CONTOURS: Record<AstroId, string[]> = {
     'M12 54C20 46 30 50 38 44C46 38 54 40 60 34',
     'M32 22C38 22 42 27 41 32C40 38 34 41 29 39C24 37 23 30 26 26C27 24 29 22 32 22Z',
   ],
+  competencias: [
+    'M-2 20H18V34H40V16H66',
+    'M-2 46H26V56H48V40H66',
+    'M18 34V50',
+  ],
   extensao: [
     'M6 30C8 20 18 16 24 22C29 27 26 36 18 38C10 40 5 36 6 30Z',
     'M40 40C42 32 50 28 56 33C61 38 58 46 51 48C44 50 39 46 40 40Z',
@@ -65,7 +71,7 @@ export function TopoBody({ id, size, fill, className = '' }: { id: AstroId; size
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false" className={`topo-body ${className}`}>
       <defs><clipPath id={clip}><circle cx="32" cy="32" r="31.5" /></clipPath></defs>
       <circle cx="32" cy="32" r="31.5" fill={fill} />
-      <g clipPath={`url(#${clip})`} fill="none" stroke={id === 'extensao' || id === 'contato' ? '#F6F5F0' : '#19233D'} strokeWidth="1.5" vectorEffect="non-scaling-stroke">
+      <g clipPath={`url(#${clip})`} fill="none" stroke={id === 'extensao' || id === 'contato' || id === 'competencias' ? '#F6F5F0' : '#19233D'} strokeWidth="1.5" vectorEffect="non-scaling-stroke">
         {CONTOURS[id].map(d => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
       </g>
       <circle className="planet-rim" cx="32" cy="32" r="31.5" fill="none" vectorEffect="non-scaling-stroke" />
@@ -79,7 +85,6 @@ export function EntryHeading() {
     <div className="min-w-0">
       <h1 id="solar-heading" translate="no" className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-balance text-ink sm:text-5xl">{t.hero.name}</h1>
       <p translate="no" className="mt-2 text-xl font-semibold text-ink">{t.hero.positions}</p>
-      <p className="mt-2 max-w-[60ch] text-base text-pretty text-ink">{t.hero.result}</p>
     </div>
   )
 }

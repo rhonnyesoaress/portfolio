@@ -9,6 +9,7 @@
     "roles": "Roles",
     "experience": "Experience",
     "projects": "Projects",
+    "skills": "Skills",
     "contact": "Contact",
     "extension": "Outreach"
   },
@@ -26,6 +27,7 @@
   },
   "about": {
     "title": "About",
+    "intro": "My name is Rhonnye Wendell.",
     "paragraphs": [
       "I'm a Computer Science student at UFPB, graduating in December 2026. Since 2025 I've worked on two projects at once: building web systems for the public health service of Paraíba (SUS⁠-⁠PB) at PET-Saúde Digital, and working with the state's environmental data at BioInova.",
       "At PET-Saúde I build and maintain NEO LIS PET Saúde, which tracks newborn blood-spot screening samples end to end, and Saúde em Dia, used by patients of a family health unit. I handle the database, the application, container deployment and monitoring.",
@@ -124,7 +126,12 @@
           "Docker",
           "Cloudflare",
           "JavaScript"
-        ]
+        ],
+        "logo": {
+          "src": "/logos/pet-saude.webp",
+          "w": 190,
+          "h": 192
+        }
       },
       {
         "role": "Data Scientist",
@@ -147,6 +154,11 @@
         ],
         "link": {
           "href": "https://bioinova.secties.pb.gov.br/mapa"
+        },
+        "logo": {
+          "src": "/logos/bioinova.webp",
+          "w": 424,
+          "h": 192
         }
       }
     ]
@@ -199,7 +211,12 @@
             "label": "Delivery",
             "text": "Parents' Portal, in Paraíba's public health service."
           }
-        ]
+        ],
+        "logo": {
+          "src": "/logos/neolis.webp",
+          "w": 275,
+          "h": 210
+        }
       },
       {
         "id": "saude-em-dia",
@@ -388,7 +405,13 @@
       {
         "org": "AWS Student Builder Group League – UFPB",
         "period": "2026 – Present",
-        "description": "UFPB student league focused on AWS cloud computing, with study sessions, hands-on labs and preparation for the AWS Certified Cloud Practitioner certification."
+        "description": "UFPB student league focused on AWS cloud computing, with study sessions, hands-on labs and preparation for the AWS Certified Cloud Practitioner certification.",
+        "photo": {
+          "src": "/fotos/aws-student-builder-group.webp",
+          "w": 596,
+          "h": 335,
+          "alt": "Members of the AWS Student Builder Group at UFPB gathered with the AWS banner"
+        }
       },
       {
         "role": "Outreach instructor",
@@ -559,6 +582,7 @@
       "atuacao": "5 roles in product, data & AI",
       "experiencia": "SUS-PB · BioInova",
       "projetos": "NEO LIS · MapBiomas · LLMs",
+      "competencias": "Python · SQL · Docker · AI",
       "extensao": "IA Para Todos · AWS Group",
       "contato": "Email · LinkedIn · GitHub · Instagram"
     }

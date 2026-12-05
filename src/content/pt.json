@@ -9,6 +9,7 @@
     "roles": "Atuação",
     "experience": "Experiência",
     "projects": "Projetos",
+    "skills": "Competências",
     "contact": "Contato",
     "extension": "Extensão"
   },
@@ -26,6 +27,7 @@
   },
   "about": {
     "title": "Sobre",
+    "intro": "Me chamo Rhonnye Wendell.",
     "paragraphs": [
       "Sou graduando em Ciência da Computação na UFPB, com conclusão prevista para dezembro de 2026. Desde 2025 atuo em dois projetos ao mesmo tempo: desenvolvo sistemas web para o SUS da Paraíba no PET-Saúde Digital e trabalho com dados ambientais do estado no BioInova.",
       "No PET-Saúde construo e mantenho o NEO LIS PET Saúde, que rastreia de ponta a ponta as amostras do Teste do Pezinho, e o Saúde em Dia, usado por pacientes de uma unidade de saúde da família. Cuido do banco, da aplicação, do deploy em contêiner e do monitoramento.",
@@ -124,7 +126,12 @@
           "Docker",
           "Cloudflare",
           "JavaScript"
-        ]
+        ],
+        "logo": {
+          "src": "/logos/pet-saude.webp",
+          "w": 190,
+          "h": 192
+        }
       },
       {
         "role": "Cientista de Dados",
@@ -147,6 +154,11 @@
         ],
         "link": {
           "href": "https://bioinova.secties.pb.gov.br/mapa"
+        },
+        "logo": {
+          "src": "/logos/bioinova.webp",
+          "w": 424,
+          "h": 192
         }
       }
     ]
@@ -199,7 +211,12 @@
             "label": "Entrega",
             "text": "Portal dos Pais, no SUS da Paraíba."
           }
-        ]
+        ],
+        "logo": {
+          "src": "/logos/neolis.webp",
+          "w": 275,
+          "h": 210
+        }
       },
       {
         "id": "saude-em-dia",
@@ -388,7 +405,13 @@
       {
         "org": "Liga AWS Student Builder Group – UFPB",
         "period": "2026 – Atual",
-        "description": "Liga de estudantes da UFPB dedicada à computação em nuvem na AWS, com encontros de estudo, laboratórios práticos e preparação para a certificação AWS Certified Cloud Practitioner."
+        "description": "Liga de estudantes da UFPB dedicada à computação em nuvem na AWS, com encontros de estudo, laboratórios práticos e preparação para a certificação AWS Certified Cloud Practitioner.",
+        "photo": {
+          "src": "/fotos/aws-student-builder-group.webp",
+          "w": 596,
+          "h": 335,
+          "alt": "Integrantes da Liga AWS Student Builder Group da UFPB reunidos com a bandeira da AWS"
+        }
       },
       {
         "role": "Extensionista",
@@ -559,6 +582,7 @@
       "atuacao": "5 posições em produto, dados e IA",
       "experiencia": "SUS-PB · BioInova",
       "projetos": "NEO LIS · MapBiomas · LLMs",
+      "competencias": "Python · SQL · Docker · IA",
       "extensao": "IA Para Todos · Liga AWS",
       "contato": "E-mail · LinkedIn · GitHub · Instagram"
     }

@@ -1,63 +1,20 @@
 import { useContext, useEffect, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, Copy, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, Copy } from 'lucide-react'
 import { useI18n, type Lang } from '../i18n'
 import { PROJECT_ROLES, useRole } from '../role'
-import { PanelCtx, Section, Stack, wrap } from './ui'
+import { PanelCtx, Section, Stack } from './ui'
+import { techOf } from './techIcons'
 
-const NAV = [
-  ['about', 'sobre'], ['roles', 'atuacao'], ['experience', 'experiencia'],
-  ['projects', 'projetos'], ['extension', 'extensao'], ['contact', 'contato'],
-] as const
-
-export function Header() {
-  const { t, ui, lang, set } = useI18n()
-  const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(() => location.hash.slice(1))
-  useEffect(() => { // seção aberta no painel = item ativo (hashchange também é disparado ao abrir/fechar pela cena)
-    const f = () => setActive(location.hash.slice(1))
-    window.addEventListener('hashchange', f)
-    return () => window.removeEventListener('hashchange', f)
-  }, [])
-  useEffect(() => {
-    if (!open) return
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [open])
-  const nav = t.nav as Record<string, string>
+// Seletor de idioma (fica no rodapé da cena; o site não tem barra de topo)
+export function LangSwitch() {
+  const { t, lang, set } = useI18n()
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-canvas">
-      <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
-        <a href="#inicio" translate="no" className="inline-flex min-h-12 min-w-0 items-center truncate py-2 font-display text-base font-bold text-ink">{t.hero.name}</a>
-        <nav aria-label={ui.nav} className="hidden items-center gap-6 md:flex">
-          {NAV.map(([k, id]) => (
-            <a key={k} href={`#${id}`} aria-current={active === id ? 'true' : undefined}
-              className={`py-2 text-sm font-medium hover:text-ink ${active === id ? 'text-ink underline decoration-accent decoration-2 underline-offset-8' : 'text-ink-muted'}`}>{nav[k]}</a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <div role="group" aria-label={t.ui.langGroup} className="inline-flex items-center divide-x divide-border overflow-hidden rounded-lg border border-border bg-canvas">
-            {(['pt', 'en'] as Lang[]).map(l => (
-              <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => set(l)}
-                className={`min-h-12 min-w-12 cursor-pointer px-2 text-sm font-medium md:min-h-8 md:min-w-10 ${lang === l ? 'bg-surface-subtle text-ink' : 'bg-transparent text-ink-muted hover:text-ink'}`}>{l.toUpperCase()}</button>
-            ))}
-          </div>
-          <button type="button" aria-label={open ? ui.closeMenu : ui.menu} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(o => !o)}
-            className="inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-lg text-ink hover:bg-surface-subtle md:hidden">
-            {open ? <X className="h-4 w-4" strokeWidth={2} aria-hidden /> : <Menu className="h-4 w-4" strokeWidth={2} aria-hidden />}
-          </button>
-        </div>
-      </div>
-      {open && (
-        <div className="absolute inset-x-0 top-full md:hidden">
-          <nav id="mobile-nav" aria-label={ui.nav} className="floating-panel mx-4 mt-2 flex flex-col gap-2 p-2">
-            {NAV.map(([k, id]) => (
-              <a key={k} href={`#${id}`} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-lg px-4 text-base font-medium text-ink hover:bg-surface-subtle">{nav[k]}</a>
-            ))}
-          </nav>
-        </div>
-      )}
-    </header>
+    <div role="group" aria-label={t.ui.langGroup} className="inline-flex items-center divide-x divide-border overflow-hidden rounded-lg border border-ink/20 bg-canvas">
+      {(['pt', 'en'] as Lang[]).map(l => (
+        <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => set(l)}
+          className={`min-h-12 min-w-12 cursor-pointer px-2 text-sm font-medium md:min-h-10 md:min-w-10 ${lang === l ? 'bg-surface-subtle text-ink' : 'bg-transparent text-ink-muted hover:text-ink'}`}>{l.toUpperCase()}</button>
+      ))}
+    </div>
   )
 }
 
@@ -68,8 +25,8 @@ export function About() {
     <Section id="sobre" title={t.about.title} className="py-20 sm:py-24">
       {inPanel && (
         <div className="mt-2 flex items-center gap-4">
-          <img src="/linkedin.jpg" alt={t.hero.name} width={160} height={160} loading="eager" className="h-24 w-24 shrink-0 rounded-2xl object-cover object-top outline outline-1 -outline-offset-1 outline-ink/10 sm:h-32 sm:w-32" />
-          <p className="min-w-0 max-w-[60ch] text-base font-medium text-pretty text-ink">{t.hero.result}</p>
+          <img src="/linkedin.jpg" alt={t.hero.name} width={160} height={160} loading="eager" className="h-32 w-32 shrink-0 rounded-2xl object-cover object-top outline outline-1 -outline-offset-1 outline-ink/10 sm:h-44 sm:w-44" />
+          <p className="min-w-0 max-w-[60ch] text-base font-medium text-pretty text-ink">{t.about.intro} {t.hero.result}</p>
         </div>
       )}
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
@@ -138,9 +95,15 @@ export function Experience() {
       <div className="mt-8 divide-y divide-border border-t border-border">
         {t.experience.items.map(e => {
           const link = (e as { link?: { href: string } }).link
+          const logo = (e as { logo?: { src: string; w: number; h: number } }).logo
           return (
             <article key={e.role} className="grid grid-cols-1 items-start gap-2 py-6 sm:py-8 md:grid-cols-[192px_1fr] md:gap-8">
               <div className="min-w-0">
+                {logo && (
+                  <div className="mb-4 inline-flex h-28 items-center justify-center rounded-2xl bg-white px-4 py-3 outline outline-1 -outline-offset-1 outline-ink/10">
+                    <img src={logo.src} alt={`Logo ${e.org}`} width={logo.w} height={logo.h} loading="lazy" decoding="async" className="h-full w-auto max-w-[14rem] object-contain" />
+                  </div>
+                )}
                 <p className="text-sm tabular-nums text-ink-muted">{e.period.replace('Atual', t.experience.current).replace('Present', t.experience.current)}</p>
                 <p translate="no" className="mt-2 text-sm text-ink-muted">{e.org} · {e.context}</p>
               </div>
@@ -164,7 +127,7 @@ export function Experience() {
   )
 }
 
-type Item = (typeof import('../content/pt.json'))['projects']['items'][number] & { trace?: { label: string; text: string }[] }
+type Item = (typeof import('../content/pt.json'))['projects']['items'][number] & { trace?: { label: string; text: string }[]; logo?: { src: string; w: number; h: number } }
 
 export function Projects() {
   const { t } = useI18n()
@@ -192,6 +155,11 @@ export function Projects() {
             <article key={p.id} className="min-w-0 py-6 sm:py-8">
               <div className="project-head grid grid-cols-1 items-baseline gap-4 md:grid-cols-[1fr_auto] md:gap-8">
                 <div className="min-w-0">
+                  {p.logo && (
+                    <div className="mb-4 inline-flex h-32 items-center justify-center overflow-hidden rounded-2xl bg-black outline outline-1 -outline-offset-1 outline-ink/10">
+                      <img src={p.logo.src} alt={`Logo ${p.title}`} width={p.logo.w} height={p.logo.h} loading="lazy" decoding="async" className="h-full w-auto object-contain" />
+                    </div>
+                  )}
                   <h3 translate={p.id === 'bioinova' ? undefined : 'no'} className={`font-display font-semibold text-balance text-ink ${idx === 0 ? 'text-2xl' : 'text-xl'}`}>{p.title}</h3>
                   <p className="mt-2 text-sm text-ink-muted">{p.kicker}</p>
                 </div>
@@ -249,6 +217,7 @@ export function Projects() {
 export function Extension() {
   const { t } = useI18n()
   const [aws, ia] = t.extension.items
+  const awsPhoto = (aws as { photo?: { src: string; w: number; h: number; alt: string } }).photo
   const [iaName, ...iaRest] = ia.org.split(' – ')
   const iaOrg = iaRest.join(' – ')
   return (
@@ -263,36 +232,60 @@ export function Extension() {
           <p className="mt-4 max-w-[60ch] text-base text-pretty text-ink-muted">{ia.description}</p>
         </div>
       </div>
-      <div className="mt-8 grid grid-cols-1 items-baseline gap-2 border-t border-border pt-8 md:grid-cols-[240px_1fr] md:gap-8">
-        <div className="min-w-0">
+      <div className="mt-8 grid grid-cols-1 items-center gap-8 border-t border-border pt-8 lg:grid-cols-12">
+        {awsPhoto && (
+          <div className="aspect-video w-full max-w-[596px] overflow-hidden rounded-2xl bg-surface-subtle outline outline-1 -outline-offset-1 outline-ink/10 lg:col-span-7">
+            <img src={awsPhoto.src} alt={awsPhoto.alt} width={awsPhoto.w} height={awsPhoto.h} loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+          </div>
+        )}
+        <div className="min-w-0 lg:col-span-5">
           <h3 translate="no" className="font-display text-xl font-semibold text-ink">{aws.org}</h3>
           <p className="mt-2 text-sm tabular-nums text-ink-muted">{aws.period}</p>
+          <p className="mt-4 max-w-[60ch] text-base text-pretty text-ink-muted">{aws.description}</p>
         </div>
-        <p className="max-w-[60ch] text-base text-pretty text-ink-muted">{aws.description}</p>
       </div>
     </Section>
   )
 }
 
+function TechTile({ name }: { name: string }) {
+  const tech = techOf(name)
+  if (tech.kind === 'concept') return null
+  return (
+    <li className="flex min-h-14 min-w-0 items-center gap-3 rounded-xl border border-border bg-white px-3 py-2">
+      <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tech.kind === 'logo' && tech.light ? 'bg-night' : tech.kind === 'badge' ? 'bg-surface-subtle' : ''}`}>
+        {tech.kind === 'logo'
+          ? <svg viewBox="0 0 24 24" className="h-6 w-6" focusable="false"><path d={tech.icon.path} fill={`#${tech.icon.hex}`} /></svg>
+          : <span className="font-display text-[0.6875rem] font-bold tracking-tight text-ink">{tech.text}</span>}
+      </span>
+      <span translate="no" className="min-w-0 text-sm font-medium leading-tight text-ink">{name}</span>
+    </li>
+  )
+}
+
 export function Skills() {
   const { t } = useI18n()
-  const inPanel = useContext(PanelCtx)
+  const groups = [...t.skills.groups, { name: t.skills.learning.title, items: t.skills.learning.items }]
   return (
-    <Section id="skills" title={t.skills.title}>
-      {inPanel && <h3 className="mt-6 border-t border-border pt-8 font-display text-2xl font-bold text-ink">{t.skills.title}</h3>}
-      <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-3">
-        {t.skills.groups.map(g => (
-          <div key={g.name} className="min-w-0">
-            <h4 className="mb-4 border-b border-border pb-2 font-display text-xl font-semibold text-ink">{g.name}</h4>
-            <ul className="space-y-2 text-base text-ink-muted">
-              {g.items.map(i => <li key={i}>{i}</li>)}
-            </ul>
-          </div>
-        ))}
+    <Section id="competencias" title={t.skills.title}>
+      <div className="mt-8 space-y-10 border-t border-border pt-8">
+        {groups.map(g => {
+          const concepts = g.items.filter(i => techOf(i).kind === 'concept')
+          return (
+            <div key={g.name} className="min-w-0">
+              <h3 className="mb-4 font-display text-xl font-semibold text-ink">{g.name}</h3>
+              <ul className="tech-grid grid gap-3">
+                {g.items.map(i => <TechTile key={i} name={i} />)}
+              </ul>
+              {concepts.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {concepts.map(i => <li key={i} className="rounded-full border border-border px-3 py-1 text-sm text-ink-muted">{i}</li>)}
+                </ul>
+              )}
+            </div>
+          )
+        })}
       </div>
-      <p className="mt-8 border-t border-border pt-6 text-sm text-ink-muted">
-        <span className="font-medium text-ink">{t.skills.learning.title}:</span> <span translate="no">{t.skills.learning.items.join(', ')}</span>
-      </p>
     </Section>
   )
 }

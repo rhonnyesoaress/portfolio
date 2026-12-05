@@ -1,6 +1,6 @@
 import { CanvasTexture, DataTexture, LinearFilter, NearestFilter, RedFormat, SRGBColorSpace, UnsignedByteType } from 'three'
 
-export type Kind = 'sun' | 'crater' | 'land' | 'bands' | 'ice' | 'cloud'
+export type Kind = 'sun' | 'crater' | 'land' | 'bands' | 'ice' | 'cloud' | 'circuit'
 
 // Paleta Nordeste solar (spec v6 3.2)
 export const INK = '#19233D'
@@ -19,14 +19,16 @@ function rng(seed: number) {
 }
 
 type Ctx = CanvasRenderingContext2D
-const W = 1024, H = 512
+const W = 1024, H = 512 // coordenadas lógicas da arte
+// resolução real das texturas: 2x em telas grandes (planeta nítido de perto, com o painel aberto), 1x no celular para poupar memória
+const RES = typeof window !== 'undefined' && window.innerWidth >= 768 ? 2 : 1
 
 function canvas(w: number, h: number) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
   return [c, c.getContext('2d')!] as const
 }
 function tex(c: HTMLCanvasElement) {
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8
   return t
 }
 
@@ -174,28 +176,60 @@ function cloud(g: Ctx) {
   }
 }
 
-const FN: Record<Kind, (g: Ctx) => void> = { sun, crater, land, bands, ice, cloud }
+// Competências: ameixa, trilhas de circuito em areia com contorno, chips amarelo-sol e nós verde-mar
+function circuit(g: Ctx) {
+  g.fillStyle = '#6B4E9B'; g.fillRect(0, 0, W, H)
+  const r = rng(83)
+  const trace = (pts: [number, number][]) => {
+    for (const [w, c] of [[16, INK], [8, SAND]] as const) {
+      g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'
+      for (const dx of [0, W, -W]) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y) : g.moveTo(x + dx, y))); g.stroke() }
+    }
+  }
+  const ends: [number, number][] = []
+  for (let i = 0; i < 16; i++) { // trilhas em ângulo reto
+    let x = Math.round((r() * W) / 32) * 32, y = 100 + Math.round((r() * (H - 200)) / 32) * 32
+    const pts: [number, number][] = [[x, y]]
+    for (let k = 0; k < 3; k++) { if (k % 2) y = Math.min(H - 90, Math.max(90, y + (r() < 0.5 ? -1 : 1) * (32 + Math.round(r() * 2) * 32))); else x += 48 + Math.round(r() * 3) * 32; pts.push([x, y]) }
+    trace(pts); ends.push(pts[0], pts[pts.length - 1])
+  }
+  for (const [x, y] of ends) { disc(g, x, y, 13, SEA, 5); disc(g, x, y, 5, SAND, 0) }
+  for (const [x, y, s] of [[200, 210, 70], [520, 320, 84], [820, 190, 64], [380, 120, 46], [690, 400, 50]] as const) { // chips
+    wrap(x, s, dx => {
+      g.lineWidth = 5; g.strokeStyle = INK
+      for (let k = -2; k <= 2; k++) { const o = (k * s) / 5; g.beginPath(); g.moveTo(x + dx + o, y - s / 2 - 12); g.lineTo(x + dx + o, y + s / 2 + 12); g.moveTo(x + dx - s / 2 - 12, y + o); g.lineTo(x + dx + s / 2 + 12, y + o); g.stroke() }
+      g.beginPath(); g.roundRect(x + dx - s / 2, y - s / 2, s, s, 8); g.fillStyle = SUN; g.fill(); g.lineWidth = 6; g.stroke()
+      g.beginPath(); g.roundRect(x + dx - s / 4, y - s / 4, s / 2, s / 2, 4); g.fillStyle = CAJU; g.fill(); g.lineWidth = 4; g.stroke()
+    })
+  }
+  g.fillStyle = 'rgba(25,35,61,.25)' // pontinhos de grade
+  for (let x = 16; x < W; x += 64) for (let y = 48; y < H - 32; y += 64) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill() }
+}
+
+const FN: Record<Kind, (g: Ctx) => void> = { sun, crater, land, bands, ice, cloud, circuit }
 
 export function makePlanetTexture(kind: Kind): CanvasTexture {
-  const [c, g] = canvas(W, H)
+  const [c, g] = canvas(W * RES, H * RES)
+  g.scale(RES, RES); g.imageSmoothingQuality = 'high'
   FN[kind](g)
   return tex(c)
 }
 
 // Anel de Projetos: faixas concêntricas chapadas (u = raio normalizado) com traço escuro nas bordas e entre as faixas
 export function makeRingTexture(bands: [number, number, string][] = [[0, 0.34, SAND], [0.34, 0.66, SEA], [0.66, 1, SAND]], edges = [0, 0.34, 0.66, 1], inkW = 24): CanvasTexture {
-  const [c, g] = canvas(512, 4)
-  for (const [a, b, col] of bands) { g.fillStyle = col; g.fillRect(a * 512, 0, (b - a) * 512 + 1, 4) }
+  const N = 512 * RES, k = inkW * RES
+  const [c, g] = canvas(N, 4)
+  for (const [a, b, col] of bands) { g.fillStyle = col; g.fillRect(a * N, 0, (b - a) * N + 1, 4) }
   g.fillStyle = INK
-  for (const u of edges) g.fillRect(Math.min(512 - inkW / 2, Math.max(0, u * 512 - inkW / 2)), 0, inkW, 4) // ~3px na tela
-  const t = tex(c); t.generateMipmaps = false; t.minFilter = LinearFilter
+  for (const u of edges) g.fillRect(Math.min(N - k / 2, Math.max(0, u * N - k / 2)), 0, k, 4) // ~3px na tela
+  const t = tex(c) // com mipmaps: anel sem serrilhado quando visto de longe
   return t
 }
 
 // Disco sólido nítido para os pontinhos do espaço
 export function makeDotTexture(): CanvasTexture {
-  const [c, g] = canvas(64, 64)
-  g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill()
+  const [c, g] = canvas(128, 128)
+  g.beginPath(); g.arc(64, 64, 61, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill()
   const t = new CanvasTexture(c); t.generateMipmaps = false; t.minFilter = LinearFilter
   return t
 }

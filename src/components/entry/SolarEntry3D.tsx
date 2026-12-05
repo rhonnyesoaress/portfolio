@@ -23,26 +23,31 @@ type Body = {
 // Unidades de mundo (spec v6 4.2.4). Sobre é o sol, no foco comum das elipses. Posições nas órbitas são fixas.
 const SPECS: Spec[] = [
   { id: 'sobre', navKey: 'about', kind: 'sun', r: 2.19, a: 0, ecc: 0, omega: 0, incl: [0, 0], start: 0, spin: 0.06, tilt: 0.12, hull: 1.032 },
-  { id: 'atuacao', navKey: 'roles', kind: 'crater', r: 0.98, a: 6.2, ecc: 0.1, omega: 0.5, incl: [0.03, 0.02], start: 2.45, spin: 0.34, tilt: 0.32, moon: true, hull: 1.048 },
-  { id: 'experiencia', navKey: 'experience', kind: 'land', r: 1.17, a: 8.3, ecc: 0.12, omega: -0.3, incl: [-0.04, 0.03], start: 0.25, spin: 0.26, tilt: -0.25, hull: 1.048 },
-  { id: 'projetos', navKey: 'projects', kind: 'bands', r: 1.52, a: 10.5, ecc: 0.1, omega: 0.15, incl: [0.02, -0.03], start: -2.55, spin: 0.2, tilt: 0.38, ring: true, hull: 1.04 },
-  { id: 'extensao', navKey: 'extension', kind: 'ice', r: 1.06, a: 12.4, ecc: 0.13, omega: -0.5, incl: [-0.03, -0.02], start: 1.18, spin: 0.28, tilt: 0.18, hull: 1.048 },
-  { id: 'contato', navKey: 'contact', kind: 'cloud', r: 0.98, a: 14.0, ecc: 0.1, omega: 0.35, incl: [0.04, 0.03], start: -0.52, spin: 0.36, tilt: -0.42, hull: 1.048 },
+  { id: 'atuacao', navKey: 'roles', kind: 'crater', r: 0.98, a: 6.9, ecc: 0.05, omega: 0.5, incl: [0.03, 0.02], start: -2.99, spin: 0.34, tilt: 0.32, moon: true, hull: 1.048 },
+  { id: 'experiencia', navKey: 'experience', kind: 'land', r: 1.17, a: 8.8, ecc: 0.12, omega: -0.3, incl: [-0.04, 0.03], start: -0.13, spin: 0.26, tilt: -0.25, hull: 1.048 },
+  { id: 'projetos', navKey: 'projects', kind: 'bands', r: 1.52, a: 10.5, ecc: 0.1, omega: 0.15, incl: [0.02, -0.03], start: -2.29, spin: 0.2, tilt: 0.38, ring: true, hull: 1.04 },
+  { id: 'competencias', navKey: 'skills', kind: 'circuit', r: 1.02, a: 12.4, ecc: 0.08, omega: 0.05, incl: [0.03, 0.02], start: 1.80, spin: 0.3, tilt: 0.22, hull: 1.048 },
+  { id: 'extensao', navKey: 'extension', kind: 'ice', r: 1.06, a: 14.2, ecc: 0.13, omega: -0.5, incl: [-0.03, -0.02], start: -1.90, spin: 0.28, tilt: 0.18, hull: 1.048 },
+  { id: 'contato', navKey: 'contact', kind: 'cloud', r: 0.98, a: 15.9, ecc: 0.1, omega: 0.35, incl: [0.04, 0.03], start: -0.17, spin: 0.36, tilt: -0.42, hull: 1.048 },
 ]
 
 const DOT_COLORS: [string, number][] = [['#2B3A67', 0.3], ['#F6F5F0', 0.25], ['#F5B700', 0.18], ['#F06A1D', 0.14], ['#12A38C', 0.13]]
 const BIG_DOTS = ['#F5B700', '#F06A1D', '#12A38C', '#2B3A67']
 const BAND_HALF = 0.13
 
-const EL_MIN = (15 * Math.PI) / 180, EL_MAX = (75 * Math.PI) / 180
+const EL_MIN = (40 * Math.PI) / 180, EL_MAX = (75 * Math.PI) / 180
 const DEF = { az: 0.35, el: 0.74 }
 const BAND = new Color('#FCFBF8'), BAND_ON = new Color('#F5B700'), EDGE = new Color('#FCFBF8'), EDGE_ON = new Color(INK)
 const DUR = 600 // ms, ease-out
 const INTRO_CAM = 1200, INTRO_STEP = 60, INTRO_POP = 420, HOVER_SCALE = 1.08
+const HOVER_MOTION = 0.3 // no hover a cena desacelera (não congela)
+const PAR_AZ = 0.07, PAR_EL = 0.035 // paralaxe leve com o mouse (rad)
 let introDone = false // a entrada roda uma vez por carregamento da página
 
 type View = { tx: number; ty: number; tz: number; dist: number; shift: number }
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+// aproximação exponencial independente de fps (mesma ideia de MathUtils.damp)
+const damp = (x: number, y: number, k: number, dt: number) => x + (y - x) * (1 - Math.exp(-k * dt))
 
 export type SolarApi = { open: AstroId | null }
 
@@ -98,7 +103,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     const bodies: Body[] = []
     const samples: Vector3[] = []
     const pivots: Record<string, { pivot: Group; orbit: Group | null; band: MeshBasicMaterial | null; edge: LineBasicMaterial | null }> = {}
-    const sphere = track(new SphereGeometry(1, 48, 32))
+    const sphere = track(new SphereGeometry(1, 96, 64)) // contorno redondo mesmo com o planeta em close
     const gradPlanet = track(makeToonGradient([145, 212, 255])), gradSun = track(makeToonGradient([218, 255]))
     const mkHull = () => track(new MeshBasicMaterial({ color: INK, side: BackSide, transparent: true }))
     const coneGeo = track(new ConeGeometry(0.14, 0.34, 7))
@@ -200,13 +205,15 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
 
     // --- câmera: azimute livre, elevação limitada; vista (alvo, distância, deslocamento p/ painel) animável ---
     const ang = { az: DEF.az, el: DEF.el }
+    const tgt = { az: DEF.az, el: DEF.el } // arrasto/inércia movem o alvo; a câmera segue suavizada
     const vel = { az: 0, el: 0 }
+    const par = { x: 0, y: 0, tx: 0, ty: 0 } // paralaxe do mouse: atual e alvo (-1..1)
     let cur: View = { tx: 0, ty: 0, tz: 0, dist: fitDist, shift: 0 }
     let from: View = cur, to: View = cur, t0 = 0, animating = false, curDur = DUR
     const v3 = new Vector3(), right = new Vector3(), wp = new Vector3(), off = new Vector3()
 
-    function placeCamera() {
-      const { az, el } = ang, d = cur.dist
+    function placeCamera(withPar = true) {
+      const az = ang.az + (withPar ? par.x * PAR_AZ : 0), el = clamp(ang.el + (withPar ? par.y * PAR_EL : 0), EL_MIN, EL_MAX), d = cur.dist
       camera.position.set(cur.tx + d * Math.cos(el) * Math.sin(az), cur.ty + d * Math.sin(el), cur.tz + d * Math.cos(el) * Math.cos(az))
       camera.lookAt(cur.tx, cur.ty, cur.tz)
       camera.setViewOffset(W, H, cur.shift, 0, W, H)
@@ -245,7 +252,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       for (let k = 0; k < 6; k++) {
         cur = { tx: 0, ty: 0, tz: 0, dist: d, shift: 0 }
         const sa = { ...ang }; ang.az = DEF.az; ang.el = DEF.el
-        placeCamera()
+        placeCamera(false)
         let mx = 1, my = 1
         for (const p of samples) {
           v3.copy(p).project(camera)
@@ -369,7 +376,9 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       if (intro) startIntro(); else focusRef.current(true)
     }
 
+    const lastSize: Record<string, string> = {}
     function layout() {
+      const tip = tipRef.current, tw = tip ? tip.offsetWidth : 0 // leitura antes das escritas: sem reflow forçado
       right.setFromMatrixColumn(camera.matrixWorld, 0)
       for (const bd of bodies) {
         bd.mesh.getWorldPosition(wp)
@@ -380,16 +389,16 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         const el = linkRefs.current[bd.spec.id]
         if (el) {
           const size = Math.max(40, bd.pr * 2)
-          el.style.width = el.style.height = `${size.toFixed(1)}px`
-          el.style.setProperty('--lift', bd.spec.ring ? `${(bd.pr * 0.75).toFixed(1)}px` : bd.spec.id === 'atuacao' || bd.spec.id === 'extensao' ? `${(bd.pr * 0.45).toFixed(1)}px` : bd.spec.id === 'experiencia' ? `${(bd.pr * 0.25).toFixed(1)}px` : bd.spec.id === 'contato' ? `${(bd.pr * 0.85).toFixed(1)}px` : bd.corona ? `${(bd.pr * 0.4).toFixed(1)}px` : '0px')
+          const sz = `${size.toFixed(1)}px`
+          if (lastSize[bd.spec.id] !== sz) { lastSize[bd.spec.id] = sz; el.style.width = el.style.height = sz }
+          el.style.setProperty('--lift', bd.spec.ring ? `${(bd.pr * 0.75).toFixed(1)}px` : bd.spec.id === 'atuacao' || bd.spec.id === 'extensao' || bd.spec.id === 'competencias' ? `${(bd.pr * 0.45).toFixed(1)}px` : bd.spec.id === 'experiencia' ? `${(bd.pr * 0.25).toFixed(1)}px` : bd.spec.id === 'contato' ? `${(bd.pr * 0.85).toFixed(1)}px` : bd.corona ? `${(bd.pr * 0.4).toFixed(1)}px` : '0px')
           el.style.transform = `translate3d(${(bd.px - size / 2).toFixed(1)}px,${(bd.py - size / 2).toFixed(1)}px,0)`
           el.style.zIndex = String(Math.round(1000 - bd.depth * 500) + (bd.spec.id === activeRef.current ? 2000 : 0))
         }
       }
-      const tip = tipRef.current, act = bodies.find(b => b.spec.id === activeRef.current)
+      const act = bodies.find(b => b.spec.id === activeRef.current)
       if (tip) {
         if (act && !openRef.current) {
-          const tw = tip.offsetWidth
           const x = clamp(act.px, tw / 2 + 4, W - tw / 2 - 4)
           let y = act.py + Math.max(act.pr, 20) * (act.spec.ring ? 1.3 : 1) + 40
           if (y + 36 > H) y = act.py - act.pr - 46
@@ -412,7 +421,6 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       }
       for (const bd of bodies) if (bd.corona) { bd.corona.quaternion.copy(camera.quaternion); bd.corona.position.set(0, 0, -0.9).applyQuaternion(camera.quaternion) }
       for (const bd of bodies) bd.hull.scale.setScalar(bd.spec.r * (bd.spec.hull + (bd.spec.id === hl ? 0.018 : 0)))
-      updateMask()
       renderer.render(scene, camera)
       layout()
     }
@@ -420,19 +428,28 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     // --- laço de animação: só roda enquanto há giro, inércia ou transição ---
     let raf = 0, last = 0, visible = true
     const spinning = () => !stoppedRef.current && visible && !document.hidden && bodies.length > 0
-    const running = () => spinning() && activeRef.current === null // hover/foco pausa tudo
+    // velocidade da cena (0..1): desacelera no hover e ao pausar, acelera de volta; nunca muda de golpe
+    let motion = 0
+    const wantMotion = () => (spinning() ? (activeRef.current === null ? 1 : HOVER_MOTION) : 0)
     const target = (bd: Body) => (bd.spec.id === activeRef.current && !reducedRef.current ? HOVER_SCALE : 1)
-    const busy = () => animating || introT0 >= 0 || Math.abs(vel.az) > 0.01 || Math.abs(vel.el) > 0.01 || dragging || bodies.some(b => Math.abs(b.sc - target(b)) > 0.0005)
+    const parOn = () => !reducedRef.current && !openRef.current && !dragging
+    const busy = () => animating || introT0 >= 0 || Math.abs(vel.az) > 0.01 || Math.abs(vel.el) > 0.01 || dragging
+      || Math.abs(ang.az - tgt.az) > 1e-4 || Math.abs(ang.el - tgt.el) > 1e-4
+      || Math.abs(par.x - (parOn() ? par.tx : 0)) > 1e-3 || Math.abs(par.y - (parOn() ? par.ty : 0)) > 1e-3
+      || bodies.some(b => Math.abs(b.sc - target(b)) > 0.0005)
     let clock = 0
     const frame = (now: number) => {
       raf = 0
       const dt = Math.min((now - last) / 1000, 0.1); last = now
-      if (running()) {
-        clock += dt
+      const want = wantMotion()
+      motion = reducedRef.current || Math.abs(want - motion) < 0.002 ? want : damp(motion, want, 3.2, dt)
+      if (motion > 0) {
+        const k = dt * motion
+        clock += k
         for (const bd of bodies) {
-          bd.mesh.rotation.y += bd.spec.spin * dt
-          for (const o of bd.orbiters) o.g.rotation.y += o.speed * dt
-          for (const l of bd.layers) l.g.rotation.z += l.speed * dt
+          bd.mesh.rotation.y += bd.spec.spin * k
+          for (const o of bd.orbiters) o.g.rotation.y += o.speed * k
+          for (const l of bd.layers) l.g.rotation.z += l.speed * k
           if (bd.fl.amp) bd.floatG.position.y = bd.fl.amp * Math.sin(clock * bd.fl.w + bd.fl.ph)
         }
       }
@@ -454,15 +471,19 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         }
         if (k >= 1) { cur = to; animating = false }
       }
-      if (!dragging && (vel.az || vel.el)) { // inércia leve
-        ang.az += vel.az * dt; ang.el = clamp(ang.el + vel.el * dt, EL_MIN, EL_MAX)
-        const f = Math.exp(-dt * 5)
+      if (!dragging && (vel.az || vel.el)) { // inércia: desliza e perde velocidade aos poucos
+        tgt.az += vel.az * dt; tgt.el = clamp(tgt.el + vel.el * dt, EL_MIN, EL_MAX)
+        const f = Math.exp(-dt * 3.2)
         vel.az *= f; vel.el *= f
         if (Math.abs(vel.az) < 0.01) vel.az = 0
         if (Math.abs(vel.el) < 0.01) vel.el = 0
       }
+      if (reducedRef.current) { ang.az = tgt.az; ang.el = tgt.el }
+      else { ang.az = damp(ang.az, tgt.az, 14, dt); ang.el = damp(ang.el, tgt.el, 14, dt) }
+      { const on = parOn(), tx = on ? par.tx : 0, ty = on ? par.ty : 0
+        par.x = damp(par.x, tx, 3.5, dt); par.y = damp(par.y, ty, 3.5, dt) }
       draw()
-      if (running() || busy()) raf = requestAnimationFrame(frame)
+      if (motion > 0 || wantMotion() > 0 || busy()) raf = requestAnimationFrame(frame)
     }
     const kick = () => { if (!raf && !disposed) { last = performance.now(); raf = requestAnimationFrame(frame) } }
     kickRef.current = kick
@@ -483,7 +504,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return
       dragging = true; moved = false; pid = e.pointerId; sx = lx = e.clientX; sy = ly = e.clientY; lt = performance.now()
-      vel.az = vel.el = 0
+      vel.az = vel.el = 0; tgt.az = ang.az; tgt.el = ang.el
     }
     const onMove = (e: PointerEvent) => {
       if (dragging && e.pointerId === pid) {
@@ -491,8 +512,8 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         if (moved) {
           const now = performance.now(), dtm = Math.max(1, now - lt)
           const daz = -(e.clientX - lx) * 0.006, del = (e.clientY - ly) * 0.006
-          ang.az += daz; ang.el = clamp(ang.el + del, EL_MIN, EL_MAX)
-          vel.az = vel.az * 0.5 + (daz / dtm) * 1000 * 0.5; vel.el = vel.el * 0.5 + (del / dtm) * 1000 * 0.5
+          tgt.az += daz; tgt.el = clamp(tgt.el + del, EL_MIN, EL_MAX)
+          vel.az = clamp(vel.az * 0.6 + (daz / dtm) * 1000 * 0.4, -4, 4); vel.el = clamp(vel.el * 0.6 + (del / dtm) * 1000 * 0.4, -2, 2)
           lx = e.clientX; ly = e.clientY; lt = now
           kick()
         }
@@ -500,6 +521,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       }
       if (e.pointerType === 'mouse') {
         const [x, y] = local(e), id = hit(x, y)
+        if (W && H) { par.tx = clamp((x / W) * 2 - 1, -1, 1); par.ty = clamp((y / H) * 2 - 1, -1, 1); kick() }
         box.style.cursor = id ? 'pointer' : 'grab'
         setActive(a => (a === id ? a : id))
       }
@@ -518,7 +540,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       }
     }
     const onCancel = () => { dragging = false; delete box.dataset.drag; vel.az = vel.el = 0 }
-    const onLeave = () => { if (!dragging) setActive(null) }
+    const onLeave = () => { if (!dragging) { setActive(null); par.tx = par.ty = 0; kick() } }
     box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove)
     box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onCancel); box.addEventListener('pointerleave', onLeave)
 
@@ -532,6 +554,10 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       updateMask(); fit(); draw(); kick()
     }
     const ro = new ResizeObserver(resize); ro.observe(box)
+    // retângulos dos textos que escondem os pontinhos: medidos só quando algo muda de tamanho, não a cada quadro
+    const maskRo = new ResizeObserver(() => { updateMask(); draw() })
+    ;(box.closest('.scene') ?? document).querySelectorAll<HTMLElement>('[data-dot-mask]').forEach(el => maskRo.observe(el))
+    void document.fonts?.ready.then(() => { if (!disposed) { updateMask(); draw() } })
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick() })
     io.observe(box)
     const onVis = () => { if (!document.hidden) kick() }
@@ -545,7 +571,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     return () => {
       disposed = true
       cancelAnimationFrame(raf)
-      ro.disconnect(); io.disconnect()
+      ro.disconnect(); maskRo.disconnect(); io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
       canvas.removeEventListener('webglcontextlost', onLost)
       box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove)
