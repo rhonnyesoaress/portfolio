@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   AmbientLight, BackSide, BoxGeometry, BufferGeometry, Color, ConeGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop,
-  Mesh, MeshBasicMaterial, MeshToonMaterial, OctahedronGeometry, PerspectiveCamera, Points, PointsMaterial, Vector4, RingGeometry, Scene, Shape, ShapeGeometry,
+  IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshToonMaterial, OctahedronGeometry, PerspectiveCamera, Points, PointsMaterial, Vector4, RingGeometry, Scene, Shape, ShapeGeometry,
   SphereGeometry, Vector3, WebGLRenderer,
   type BufferGeometry as Geo, type CanvasTexture, type Material, type Object3D, type Texture,
 } from 'three'
@@ -16,19 +16,19 @@ type Spec = {
 type Fade = { m: Material; base: number }
 type Body = {
   spec: Spec; pivot: Group; floatG: Group; scaleG: Group; mesh: Mesh; hull: Mesh; px: number; py: number; pr: number; depth: number
-  orbiters: { g: Group; speed: number }[]; fade: Fade[]; sc: number; fl: { amp: number; w: number; ph: number }
+  orbiters: { g: Group; speed: number }[]; fade: Fade[]; sc: number; fl: { amp: number; w: number; ph: number }; spinAxis: Vector3
   corona: Group | null; layers: { g: Object3D; speed: number }[]
 }
 
 // Unidades de mundo (spec v6 4.2.4). Sobre é o sol, no foco comum das elipses. Posições nas órbitas são fixas.
 const SPECS: Spec[] = [
   { id: 'sobre', navKey: 'about', kind: 'sun', r: 2.19, a: 0, ecc: 0, omega: 0, incl: [0, 0], start: 0, spin: 0.06, tilt: 0.12, hull: 1.032 },
-  { id: 'atuacao', navKey: 'roles', kind: 'crater', r: 0.98, a: 6.9, ecc: 0.05, omega: 0.5, incl: [0.03, 0.02], start: -2.99, spin: 0.34, tilt: 0.32, moon: true, hull: 1.048 },
-  { id: 'experiencia', navKey: 'experience', kind: 'land', r: 1.17, a: 8.8, ecc: 0.12, omega: -0.3, incl: [-0.04, 0.03], start: -0.13, spin: 0.26, tilt: -0.25, hull: 1.048 },
-  { id: 'projetos', navKey: 'projects', kind: 'bands', r: 1.52, a: 10.5, ecc: 0.1, omega: 0.15, incl: [0.02, -0.03], start: -2.29, spin: 0.2, tilt: 0.38, ring: true, hull: 1.04 },
-  { id: 'competencias', navKey: 'skills', kind: 'circuit', r: 1.02, a: 12.4, ecc: 0.08, omega: 0.05, incl: [0.03, 0.02], start: 1.80, spin: 0.3, tilt: 0.22, hull: 1.048 },
-  { id: 'extensao', navKey: 'extension', kind: 'ice', r: 1.06, a: 14.2, ecc: 0.13, omega: -0.5, incl: [-0.03, -0.02], start: -1.90, spin: 0.28, tilt: 0.18, hull: 1.048 },
-  { id: 'contato', navKey: 'contact', kind: 'cloud', r: 0.98, a: 15.9, ecc: 0.1, omega: 0.35, incl: [0.04, 0.03], start: -0.17, spin: 0.36, tilt: -0.42, hull: 1.048 },
+  { id: 'atuacao', navKey: 'roles', kind: 'crater', r: 0.98, a: 6.9, ecc: 0.05, omega: 0.5, incl: [0.06, -0.05], start: -2.99, spin: 0.34, tilt: 0.32, moon: true, hull: 1.048 },
+  { id: 'experiencia', navKey: 'experience', kind: 'land', r: 1.17, a: 8.8, ecc: 0.12, omega: -0.3, incl: [-0.14, 0.12], start: -0.13, spin: 0.26, tilt: -0.25, hull: 1.048 },
+  { id: 'projetos', navKey: 'projects', kind: 'bands', r: 1.52, a: 10.5, ecc: 0.1, omega: 0.15, incl: [0.06, -0.12], start: -2.29, spin: 0.2, tilt: 0.38, ring: true, hull: 1.04 },
+  { id: 'competencias', navKey: 'skills', kind: 'circuit', r: 1.02, a: 12.4, ecc: 0.08, omega: 0.05, incl: [-0.12, -0.08], start: 1.80, spin: 0.3, tilt: 0.22, hull: 1.048 },
+  { id: 'extensao', navKey: 'extension', kind: 'ice', r: 1.06, a: 14.2, ecc: 0.13, omega: -0.5, incl: [0.18, 0.06], start: -1.90, spin: 0.28, tilt: 0.18, hull: 1.048 },
+  { id: 'contato', navKey: 'contact', kind: 'cloud', r: 0.98, a: 15.9, ecc: 0.1, omega: 0.35, incl: [-0.10, 0.15], start: -0.17, spin: 0.36, tilt: -0.42, hull: 1.048 },
 ]
 
 const DOT_COLORS: [string, number][] = [['#2B3A67', 0.3], ['#F6F5F0', 0.25], ['#F5B700', 0.18], ['#F06A1D', 0.14], ['#12A38C', 0.13]]
@@ -37,7 +37,12 @@ const BAND_HALF = 0.13
 
 const EL_MIN = (40 * Math.PI) / 180, EL_MAX = (75 * Math.PI) / 180
 const DEF = { az: 0.35, el: 0.74 }
-const BAND = new Color('#FCFBF8'), BAND_ON = new Color('#F5B700'), EDGE = new Color('#FCFBF8'), EDGE_ON = new Color(INK)
+// eixo de rotação próprio de cada planeta: para os lados (Y), para cima (X) ou na diagonal
+const SPIN_AXIS: Record<string, [number, number, number]> = {
+  sobre: [0, 1, 0], atuacao: [1, 0, 0], experiencia: [0, 1, 0], projetos: [0.7, 1, 0], competencias: [1, 0.6, 0.4], extensao: [0, 0.5, 1], contato: [1, 1, 0],
+}
+const SPIN_SPEED = 1.8 // mais rápido que o giro original
+const BAND = new Color('#FCFBF8'), EDGE = new Color('#FCFBF8') // órbitas sempre neutras; sem destaque ao selecionar
 const DUR = 600 // ms, ease-out
 const INTRO_CAM = 1200, INTRO_STEP = 60, INTRO_POP = 420, HOVER_SCALE = 1.08
 const HOVER_MOTION = 0.3 // no hover a cena desacelera (não congela)
@@ -176,12 +181,12 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       })
     }
 
-    // --- ~220 pontinhos 3D chapados (3 tamanhos, 5 cores da paleta, sem glow); PRNG fixo p/ não piscar ---
+    // --- ~440 pontinhos 3D chapados (3 tamanhos, 5 cores da paleta, sem glow); PRNG fixo p/ não piscar ---
     {
       let sd = 90210
       const rnd = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
       const dotTex = track(makeDotTexture())
-      const groups = [{ size: 1.7, n: 130 }, { size: 3.3, n: 64 }, { size: 6.2, n: 26 }]
+      const groups = [{ size: 1.7, n: 260 }, { size: 3.3, n: 130 }, { size: 6.2, n: 48 }]
       let k = 0
       for (const gr of groups) {
         const pos: number[] = [], col: number[] = []
@@ -200,6 +205,35 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
           sh.fragmentShader = 'uniform vec4 uMask[4];\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  for (int i = 0; i < 4; i++) { vec4 m = uMask[i]; if (gl_FragCoord.x > m.x && gl_FragCoord.x < m.z && gl_FragCoord.y > m.y && gl_FragCoord.y < m.w) discard; }')
         }
         scene.add(new Points(g, mat))
+      }
+    }
+
+    // --- meteoritos: pedrinhas low-poly com contorno cartoon, espalhadas entre e além das órbitas, girando devagar ---
+    const meteors: { g: Group; ax: Vector3; w: number }[] = []
+    {
+      let sd = 4242
+      const rnd = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+      const ROCK = ['#B9A58C', '#8C7B6B', '#D7C7AE', '#6E6258', '#C98B5A']
+      const rockGeo = (seed: number) => {
+        const geo = new IcosahedronGeometry(1, 1), pos = geo.getAttribute('position'), v = new Vector3()
+        const n = (x: number, y: number, z: number) => Math.sin(x * 3.1 + seed) * Math.cos(y * 2.7 - seed) + Math.sin(z * 3.7 + seed * 1.3) // relevo irregular, mas contínuo
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); v.multiplyScalar(1 + 0.22 * n(v.x, v.y, v.z)); v.y *= 0.78; pos.setXYZ(i, v.x, v.y, v.z) }
+        geo.computeVertexNormals(); return track(geo)
+      }
+      const hullMat = mkHull()
+      for (let i = 0; i < 26; i++) {
+        const geo = rockGeo(i * 1.7 + 0.3), sz = 0.16 + rnd() * 0.32
+        const g = new Group()
+        g.add(new Mesh(geo, track(new MeshToonMaterial({ color: ROCK[i % ROCK.length], gradientMap: gradPlanet }))))
+        const h = new Mesh(geo, hullMat); h.scale.setScalar(1.12); g.add(h)
+        // anel entre as órbitas (raio 5–20) ou um pouco além; altura variada para dar profundidade
+        // longe dos planetas: cinturão além da última órbita (raio 20–28) ou, por dentro, bem acima/abaixo do plano das órbitas
+        const outer = i % 3 !== 2, r = outer ? 20 + rnd() * 8 : 8 + rnd() * 9, a = rnd() * Math.PI * 2
+        const y = outer ? (rnd() - 0.5) * 5 : (rnd() < 0.5 ? -1 : 1) * (4.5 + rnd() * 2)
+        g.position.set(Math.cos(a) * r, y, Math.sin(a) * r)
+        g.scale.setScalar(sz); g.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6)
+        scene.add(g)
+        meteors.push({ g, ax: new Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), w: 0.25 + rnd() * 0.6 })
       }
     }
 
@@ -373,7 +407,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         const fade: Fade[] = []
         { const seen = new Set<Material>(); floatG.traverse(o => { const m = (o as Mesh).material as Material | undefined; if (m && !seen.has(m)) { seen.add(m); m.transparent = true; fade.push({ m, base: m.opacity }) } }) }
         const bd: Body = { spec, pivot, floatG, scaleG, mesh, hull, px: 0, py: 0, pr: 0, depth: 0, orbiters, fade, sc: 1, corona, layers,
-          fl: { amp: sun ? 0 : 0.13, w: 0.7 + (bodies.length % 3) * 0.17, ph: bodies.length * 1.9 } }
+          fl: { amp: sun ? 0 : 0.13, w: 0.7 + (bodies.length % 3) * 0.17, ph: bodies.length * 1.9 }, spinAxis: new Vector3(...(SPIN_AXIS[spec.id] ?? [0, 1, 0])).normalize() }
         bodies.push(bd)
         if (intro) fadeBody(bd, 0)
         placeCamera(); draw()
@@ -420,13 +454,6 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
       if (!W || !H) return
       placeCamera()
       const hl = activeRef.current ?? openRef.current
-      for (const k in pivots) {
-        const p = pivots[k]
-        if (!p.band || !p.edge) continue
-        const on = k === hl
-        p.band.color.copy(on ? BAND_ON : BAND); p.band.opacity = on ? 0.52 : 0.34
-        p.edge.color.copy(on ? EDGE_ON : EDGE); p.edge.opacity = on ? 0.85 : 0.62
-      }
       for (const bd of bodies) if (bd.corona) { bd.corona.quaternion.copy(camera.quaternion); bd.corona.position.set(0, 0, -0.9).applyQuaternion(camera.quaternion) }
       for (const bd of bodies) bd.hull.scale.setScalar(bd.spec.r * (bd.spec.hull + (bd.spec.id === hl ? 0.018 : 0)))
       renderer.render(scene, camera)
@@ -455,12 +482,13 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         const k = dt * motion
         clock += k
         for (const bd of bodies) {
-          bd.mesh.rotation.y += bd.spec.spin * k
+          bd.mesh.rotateOnAxis(bd.spinAxis, bd.spec.spin * SPIN_SPEED * k)
           for (const o of bd.orbiters) o.g.rotation.y += o.speed * k
           for (const l of bd.layers) l.g.rotation.z += l.speed * k
           if (bd.fl.amp) bd.floatG.position.y = bd.fl.amp * Math.sin(clock * bd.fl.w + bd.fl.ph)
         }
       }
+      for (const mt of meteors) mt.g.rotateOnAxis(mt.ax, mt.w * dt * motion) // meteoritos giram junto com a rotação da cena
       for (const bd of bodies) { // hover: cresce ~8% em ease-out (~180ms)
         const tg = target(bd)
         bd.sc = reducedRef.current || Math.abs(tg - bd.sc) < 0.0005 ? tg : bd.sc + (tg - bd.sc) * (1 - Math.exp(-dt * 16))

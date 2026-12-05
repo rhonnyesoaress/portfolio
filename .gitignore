@@ -4,3 +4,6 @@ dist
 NOTES.md
 .vercel
 .env*
+
+# papéis dos agentes do Maestri (locais)
+.maestri/

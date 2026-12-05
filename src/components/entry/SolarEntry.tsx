@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { ArrowLeft, Pause, Play } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useI18n } from '../../i18n'
 import ScenePanel, { isAstroId } from './ScenePanel'
 import { LangSwitch } from '../Sections'
@@ -43,11 +43,10 @@ function useReducedMotion() {
 export default function SolarEntry() {
   const { t } = useI18n()
   const reduced = useReducedMotion()
-  const [paused, setPaused] = useState(false)
   const [active, setActive] = useState<AstroId | null>(null)
   const [open, setOpen] = useState<AstroId | null>(null)
   const nav = t.nav as Record<string, string>
-  const stopped = paused || reduced
+  const stopped = reduced // sem botão de pausa: só para com movimento reduzido do sistema
   const { on: want3d, fail } = use3D()
 
   const setHash = (h: string) => {
@@ -128,12 +127,7 @@ export default function SolarEntry() {
         {!want3d && <AstroList className="my-8 md:hidden" onPick={openAstro} />}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-4 md:pointer-events-none md:border-ink/20">
           <div data-dot-mask className="hidden flex-wrap items-center gap-4 md:flex md:pointer-events-auto">
-            <button type="button" aria-pressed={stopped} disabled={reduced} onClick={() => setPaused(p => !p)}
-              className="btn-cartoon inline-flex min-h-10 items-center gap-2 px-4 text-sm font-semibold disabled:cursor-default disabled:opacity-100">
-              {stopped ? <Play className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden /> : <Pause className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />}
-              {reduced ? t.solar.reducedMotion : paused ? t.solar.resume : t.solar.pause}
-            </button>
-            <p className="scene-hint hidden max-w-[52ch] text-sm font-medium text-ink xl:block">{t.solar.instruction}</p>
+            <p className="scene-hint max-w-[52ch] text-sm font-medium text-ink">{t.solar.instruction}</p>
           </div>
           <div data-dot-mask className="pointer-events-auto flex items-center gap-4">
             <LangSwitch />

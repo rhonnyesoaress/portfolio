@@ -1,5 +1,6 @@
 import { useContext } from 'react'
-import { ArrowUpRight, ChevronDown, Database } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Database, Mail } from 'lucide-react'
+import { siGithub, siInstagram } from 'simple-icons'
 import { useI18n, type Lang } from '../i18n'
 import { PROJECT_ROLES, useRole } from '../role'
 import { PanelCtx, Section, Stack } from './ui'
@@ -294,6 +295,16 @@ export function Skills() {
   )
 }
 
+// ícones das redes (Simple Icons CC0; LinkedIn da Devicon MIT), na cor do texto
+const LINKEDIN_PATH = 'M116 3H12a8.91 8.91 0 00-9 8.8v104.42a8.91 8.91 0 009 8.78h104a8.93 8.93 0 009-8.81V11.77A8.93 8.93 0 00116 3zM39.17 107H21.06V48.73h18.11zm-9-66.21a10.5 10.5 0 1110.49-10.5 10.5 10.5 0 01-10.54 10.48zM107 107H88.89V78.65c0-6.75-.12-15.44-9.41-15.44s-10.87 7.36-10.87 15V107H50.53V48.73h17.36v8h.24c2.42-4.58 8.32-9.41 17.13-9.41C103.6 47.28 107 59.35 107 75z'
+function SocialIcon({ label }: { label: string }) {
+  const cls = 'h-[18px] w-[18px] shrink-0'
+  if (label === 'LinkedIn') return <svg viewBox="0 0 128 128" className={cls} aria-hidden="true" focusable="false"><path d={LINKEDIN_PATH} fill="currentColor" /></svg>
+  const icon = label === 'GitHub' ? siGithub : label === 'Instagram' ? siInstagram : null
+  if (icon) return <svg viewBox="0 0 24 24" className={cls} aria-hidden="true" focusable="false"><path d={icon.path} fill="currentColor" /></svg>
+  return <Mail className={cls} strokeWidth={2} aria-hidden />
+}
+
 export function Contact() {
   const { t } = useI18n()
   const row = 'flex min-h-12 items-center justify-between py-2 text-base font-medium text-ink hover:text-accent'
@@ -306,12 +317,12 @@ export function Contact() {
         <div className="min-w-0 border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
           <div className="divide-y divide-border">
             <a href={`mailto:${t.contact.email}`} className={row}>
-              <span>E-mail</span>
+              <span className="inline-flex items-center gap-2.5"><SocialIcon label="E-mail" />E-mail</span>
               <span translate="no" className="min-w-0 break-all text-right text-sm text-ink-muted">{t.contact.email}</span>
             </a>
             {t.contact.links.map(l => (
               <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.ariaLabel} className={row}>
-                <span translate="no">{l.label}</span>
+                <span translate="no" className="inline-flex items-center gap-2.5"><SocialIcon label={l.label} />{l.label}</span>
                 <span translate="no" className="text-sm text-ink-muted">{l.handle}</span>
               </a>
             ))}

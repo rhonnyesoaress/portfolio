@@ -29,9 +29,9 @@
     "title": "About",
     "intro": "My name is Rhonnye Wendell.",
     "paragraphs": [
-      "I'm a Computer Science student at UFPB, graduating in December 2026. Since 2025 I've worked on two projects at once: building web systems for the public health service of Paraíba (SUS⁠-⁠PB) at PET-Saúde Digital, and working with the state's environmental data at BioInova.",
+      "I'm a Computer Science student at UFPB, graduating in December 2026. Since 2025 I've worked on two projects at once: building web systems for the public health service of Paraíba (SUS⁠-⁠PB) at PET-Saúde Digital, and working with the state's environmental data at BIOINOVA.",
       "At PET-Saúde I build and maintain NEO LIS PET Saúde, which tracks newborn blood-spot screening samples end to end, and Saúde em Dia, used by patients of a family health unit. I handle the database, the application, container deployment and monitoring.",
-      "At BioInova I integrate Google Earth Engine and the IBGE API in Python to consolidate 41 years of land use and land cover data (MapBiomas) across all 223 municipalities of Paraíba. The results are on the project's official interactive map."
+      "At BIOINOVA I integrate Google Earth Engine and the IBGE API in Python to consolidate 41 years of land use and land cover data (MapBiomas) across all 223 municipalities of Paraíba. The results are on the project's official interactive map."
     ]
   },
   "roles": {
@@ -142,7 +142,7 @@
           "I develop the Python integration with the Google Earth Engine API to extract, process and aggregate 41 years of the MapBiomas historical series (1985–2025), consolidating data for the 223 municipalities of Paraíba.",
           "I integrated the IBGE API to bring in socioeconomic information about the municipalities and complement the environmental analysis.",
           "I cleaned, transformed and engineered features from environmental and geospatial data, building the dataset used to train above-ground biomass prediction models (XGBoost, Random Forest and Linear Regression).",
-          "Results are published in the deforestation tab of the official interactive BioInova map (SECTIES⁠-⁠PB)."
+          "Results are published in the deforestation tab of the official interactive BIOINOVA map (SECTIES⁠-⁠PB)."
         ],
         "tags": [
           "Python",
@@ -249,7 +249,7 @@
       {
         "id": "bioinova",
         "featured": true,
-        "title": "BioInova: deforestation in Paraíba",
+        "title": "BIOINOVA: deforestation in Paraíba",
         "kicker": "ARIA Laboratory · FAPESQ",
         "description": "Python integration with Google Earth Engine and the IBGE API to consolidate the 1985–2025 MapBiomas series across Paraíba's 223 municipalities. The results feed the deforestation tab of the project's official interactive map.",
         "tags": [
@@ -276,7 +276,7 @@
           },
           {
             "label": "Publication",
-            "text": "Deforestation tab of the official BioInova map (SECTIES⁠-⁠PB)."
+            "text": "Deforestation tab of the official BIOINOVA map (SECTIES⁠-⁠PB)."
           }
         ]
       },
@@ -580,7 +580,7 @@
     "hints": {
       "sobre": "UFPB · Background & education",
       "atuacao": "4 roles in product, data & AI",
-      "experiencia": "SUS-PB · BioInova",
+      "experiencia": "SUS-PB · BIOINOVA",
       "projetos": "NEO LIS · MapBiomas · LLMs",
       "competencias": "Python · SQL · Docker · AI",
       "extensao": "IA Para Todos · AWS Group",

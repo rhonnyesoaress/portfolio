@@ -29,9 +29,9 @@
     "title": "Sobre",
     "intro": "Me chamo Rhonnye Wendell.",
     "paragraphs": [
-      "Sou graduando em Ciência da Computação na UFPB, com conclusão prevista para dezembro de 2026. Desde 2025 atuo em dois projetos ao mesmo tempo: desenvolvo sistemas web para o SUS da Paraíba no PET-Saúde Digital e trabalho com dados ambientais do estado no BioInova.",
+      "Sou graduando em Ciência da Computação na UFPB, com conclusão prevista para dezembro de 2026. Desde 2025 atuo em dois projetos ao mesmo tempo: desenvolvo sistemas web para o SUS da Paraíba no PET-Saúde Digital e trabalho com dados ambientais do estado no BIOINOVA.",
       "No PET-Saúde construo e mantenho o NEO LIS PET Saúde, que rastreia de ponta a ponta as amostras do Teste do Pezinho, e o Saúde em Dia, usado por pacientes de uma unidade de saúde da família. Cuido do banco, da aplicação, do deploy em contêiner e do monitoramento.",
-      "No BioInova integro o Google Earth Engine e a API do IBGE em Python para consolidar 41 anos de uso e cobertura do solo (MapBiomas) nos 223 municípios da Paraíba. O resultado está no mapa interativo oficial do projeto."
+      "No BIOINOVA integro o Google Earth Engine e a API do IBGE em Python para consolidar 41 anos de uso e cobertura do solo (MapBiomas) nos 223 municípios da Paraíba. O resultado está no mapa interativo oficial do projeto."
     ]
   },
   "roles": {
@@ -142,7 +142,7 @@
           "Desenvolvo em Python a integração com a API do Google Earth Engine para extrair, processar e agregar 41 anos da série histórica do MapBiomas (1985–2025), consolidando os dados dos 223 municípios da Paraíba.",
           "Integrei a API do IBGE para trazer informações socioeconômicas dos municípios e complementar a análise ambiental.",
           "Realizei limpeza, transformação e engenharia de atributos sobre dados ambientais e geoespaciais, estruturando a base usada no treinamento de modelos preditivos de biomassa aérea (XGBoost, Random Forest e Regressão Linear).",
-          "Resultados publicados na aba de desmatamento do mapa interativo oficial do BioInova (SECTIES⁠-⁠PB)."
+          "Resultados publicados na aba de desmatamento do mapa interativo oficial do BIOINOVA (SECTIES⁠-⁠PB)."
         ],
         "tags": [
           "Python",
@@ -249,7 +249,7 @@
       {
         "id": "bioinova",
         "featured": true,
-        "title": "BioInova: desmatamento na Paraíba",
+        "title": "BIOINOVA: desmatamento na Paraíba",
         "kicker": "Laboratório ARIA · FAPESQ",
         "description": "Integração em Python com o Google Earth Engine e a API do IBGE para consolidar a série MapBiomas de 1985 a 2025 nos 223 municípios paraibanos. Os resultados alimentam a aba de desmatamento do mapa interativo oficial do projeto.",
         "tags": [
@@ -276,7 +276,7 @@
           },
           {
             "label": "Publicação",
-            "text": "Aba de desmatamento do mapa oficial do BioInova (SECTIES⁠-⁠PB)."
+            "text": "Aba de desmatamento do mapa oficial do BIOINOVA (SECTIES⁠-⁠PB)."
           }
         ]
       },
@@ -580,7 +580,7 @@
     "hints": {
       "sobre": "UFPB · Formação e trajetória",
       "atuacao": "4 posições em produto, dados e IA",
-      "experiencia": "SUS-PB · BioInova",
+      "experiencia": "SUS-PB · BIOINOVA",
       "projetos": "NEO LIS · MapBiomas · LLMs",
       "competencias": "Python · SQL · Docker · IA",
       "extensao": "IA Para Todos · Liga AWS",
