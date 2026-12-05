@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, Copy } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, Copy, Database } from 'lucide-react'
 import { useI18n, type Lang } from '../i18n'
 import { PROJECT_ROLES, useRole } from '../role'
 import { PanelCtx, Section, Stack } from './ui'
@@ -251,12 +251,13 @@ export function Extension() {
 function TechTile({ name }: { name: string }) {
   const tech = techOf(name)
   if (tech.kind === 'concept') return null
+  // moldura igual para todas as logos: mesmo tamanho, mesmo respiro e centralizadas
   return (
     <li className="flex min-h-14 min-w-0 items-center gap-3 rounded-xl border border-border bg-white px-3 py-2">
-      <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tech.kind === 'logo' && tech.light ? 'bg-night' : tech.kind === 'badge' ? 'bg-surface-subtle' : ''}`}>
-        {tech.kind === 'logo'
-          ? <svg viewBox="0 0 24 24" className="h-6 w-6" focusable="false"><path d={tech.icon.path} fill={`#${tech.icon.hex}`} /></svg>
-          : <span className="font-display text-[0.6875rem] font-bold tracking-tight text-ink">{tech.text}</span>}
+      <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg border ${tech.kind === 'logo' && tech.light ? 'border-transparent bg-night' : 'border-border/70 bg-surface'}`}>
+        {tech.kind === 'logo' && <svg viewBox="0 0 24 24" className="block h-6 w-6" focusable="false"><path d={tech.icon.path} fill={`#${tech.icon.hex}`} /></svg>}
+        {tech.kind === 'img' && <img src={tech.src} alt="" width={28} height={28} loading="lazy" decoding="async" className="block h-7 w-[34px] object-contain" />}
+        {tech.kind === 'sql' && <Database className="block h-6 w-6 text-[#336791]" strokeWidth={2} />}
       </span>
       <span translate="no" className="min-w-0 text-sm font-medium leading-tight text-ink">{name}</span>
     </li>

@@ -1,12 +1,12 @@
 import {
   siApacheairflow, siC, siCloudflare, siCss, siDocker, siFlask, siGithub, siGoogleearthengine, siHtml5, siJavascript, siJinja, siJson,
-  siJupyter, siKubernetes, siLinux, siMysql, siNeon, siNumpy, siOllama, siOpenjdk, siPandas, siPlotly, siPostgresql, siPydantic, siPython,
+  siJupyter, siKubernetes, siLinux, siMysql, siNeon, siNumpy, siOllama, siPandas, siPlotly, siPostgresql, siPydantic, siPython,
   siScikitlearn, siTensorflow, siUptimekuma, type SimpleIcon,
 } from 'simple-icons'
 
 // Logos (Simple Icons, CC0) das tecnologias citadas em skills; a chave é o início do nome no JSON (igual em PT e EN)
 const LOGOS: [string, SimpleIcon][] = [
-  ['Python', siPython], ['JavaScript', siJavascript], ['Java', siOpenjdk], ['C', siC], ['HTML', siHtml5], ['CSS', siCss],
+  ['Python', siPython], ['JavaScript', siJavascript], ['C', siC], ['HTML', siHtml5], ['CSS', siCss],
   ['Flask', siFlask], ['Jinja', siJinja], ['APIs REST/JSON', siJson], ['REST/JSON APIs', siJson],
   ['PostgreSQL', siPostgresql], ['MySQL', siMysql], ['Neon', siNeon],
   ['Pandas', siPandas], ['NumPy', siNumpy], ['Google Earth Engine', siGoogleearthengine], ['Jupyter', siJupyter], ['Plotly', siPlotly],
@@ -15,13 +15,13 @@ const LOGOS: [string, SimpleIcon][] = [
   ['Kubernetes', siKubernetes], ['Apache Airflow', siApacheairflow],
 ]
 
-// Tecnologias sem logo no Simple Icons: selo com sigla
-const BADGES: Record<string, string> = {
-  SQL: 'SQL', 'Power BI': 'BI', Matplotlib: 'Mpl', XGBoost: 'XGB', 'AWS (Cloud Practitioner)': 'AWS',
-  Meltano: 'Mel', Embulk: 'Emb', 'Azure Data Factory': 'ADF',
+// Logos que não existem no Simple Icons: arquivos em public/logos/tech (Devicon MIT, Wikimedia e avatares oficiais)
+const IMAGES: Record<string, string> = {
+  Java: 'java.svg', Matplotlib: 'matplotlib.svg', 'AWS (Cloud Practitioner)': 'aws.svg', 'Azure Data Factory': 'adf.svg',
+  'Power BI': 'powerbi.svg', XGBoost: 'xgboost.webp', Meltano: 'meltano.webp', Embulk: 'embulk.webp',
 }
 
-export type Tech = { kind: 'logo'; icon: SimpleIcon; light: boolean } | { kind: 'badge'; text: string } | { kind: 'concept' }
+export type Tech = { kind: 'logo'; icon: SimpleIcon; light: boolean } | { kind: 'img'; src: string } | { kind: 'sql' } | { kind: 'concept' }
 
 // luminância relativa: logos muito claras ganham fundo escuro para ter contraste sobre o painel claro
 function lum(hex: string) {
@@ -32,6 +32,7 @@ function lum(hex: string) {
 export function techOf(name: string): Tech {
   const hit = LOGOS.find(([k]) => name === k || (k.length > 1 && name.startsWith(k + ' ')) || (k === 'Neon' && name.startsWith('Neon')))
   if (hit) return { kind: 'logo', icon: hit[1], light: 1.05 / (lum(hit[1].hex) + 0.05) < 2.2 }
-  if (BADGES[name]) return { kind: 'badge', text: BADGES[name] }
+  if (IMAGES[name]) return { kind: 'img', src: `/logos/tech/${IMAGES[name]}` }
+  if (name === 'SQL') return { kind: 'sql' }
   return { kind: 'concept' }
 }
