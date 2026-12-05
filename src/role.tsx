@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 
-const IDS = ['fullstack', 'support', 'data-engineering', 'data-science', 'ai-engineer']
+const IDS = ['fullstack', 'data-engineering', 'data-science', 'ai-engineer']
 
 function read(): string {
   try {
@@ -32,8 +32,8 @@ export function useRole() {
 
 // Quais frentes cada projeto atende (estrutural, a partir dos tags/descrições dos JSON)
 export const PROJECT_ROLES: Record<string, string[]> = {
-  'neo-lis': ['fullstack', 'support'],
-  'saude-em-dia': ['fullstack', 'support'],
+  'neo-lis': ['fullstack'],
+  'saude-em-dia': ['fullstack'],
   bioinova: ['data-engineering', 'data-science'],
   'ai-engieneer': ['ai-engineer'],
   antifraude: ['fullstack'],

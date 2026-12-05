@@ -2,7 +2,7 @@
   "meta": {
     "lang": "pt-BR",
     "title": "Rhonnye Wendell | Full Stack, Dados e IA",
-    "description": "Portfólio de Rhonnye Wendell: desenvolvedor Full Stack, sustentação, engenharia e ciência de dados e AI Engineer. Sistemas em produção para o SUS da Paraíba."
+    "description": "Portfólio de Rhonnye Wendell: desenvolvedor Full Stack, engenharia e ciência de dados e AI Engineer. Sistemas em produção para o SUS da Paraíba."
   },
   "nav": {
     "about": "Sobre",
@@ -19,6 +19,8 @@
       "href": "#projetos"
     },
     "ctaCv": "Baixar CV",
+    "positions": "AI/ML Engineer · Full Stack",
+    "sectionTitle": "Em resumo",
     "result": "Construo sistemas web em produção para o SUS da Paraíba, pipelines de dados geoespaciais e aplicações com LLMs.",
     "photoAlt": "Turma do projeto de extensão IA Para Todos na Escola Municipal Mestre Sivuca"
   },
@@ -32,7 +34,7 @@
   },
   "roles": {
     "title": "Atuação",
-    "subtitle": "As cinco frentes compartilham Python, SQL e entrega ponta a ponta.",
+    "subtitle": "As quatro frentes compartilham Python, SQL e entrega ponta a ponta.",
     "items": [
       {
         "id": "fullstack",
@@ -48,21 +50,6 @@
           "Docker"
         ],
         "short": "Full Stack"
-      },
-      {
-        "id": "support",
-        "title": "Sustentação",
-        "summary": "Manutenção corretiva e evolutiva, monitoramento e documentação de sistemas em uso.",
-        "stack": [
-          "Python",
-          "SQL",
-          "Linux",
-          "Git",
-          "Docker",
-          "Uptime Kuma",
-          "PostgreSQL"
-        ],
-        "short": "Sustentação"
       },
       {
         "id": "data-engineering",
@@ -476,7 +463,7 @@
         ]
       },
       {
-        "name": "DevOps e Sustentação",
+        "name": "DevOps",
         "items": [
           "Git/GitHub",
           "Docker",
@@ -523,16 +510,26 @@
   },
   "contact": {
     "title": "Contato",
-    "text": "Estou buscando minha primeira posição como desenvolvedor júnior em Full Stack, Sustentação, Dados ou IA. Se você tem uma vaga ou um projeto, escreva para mim.",
+    "text": "Estou buscando minha primeira posição como desenvolvedor júnior em Full Stack, Dados ou IA. Se você tem uma vaga ou um projeto, escreva para mim.",
     "email": "rhonnyesoaress@gmail.com",
     "links": [
       {
         "label": "LinkedIn",
-        "href": "https://linkedin.com/in/rhonnye-wendell"
+        "handle": "/in/rhonnye-wendell",
+        "href": "https://linkedin.com/in/rhonnye-wendell",
+        "ariaLabel": "LinkedIn de Rhonnye Wendell (abre em nova aba)"
       },
       {
         "label": "GitHub",
-        "href": "https://github.com/rhonnyesoaress"
+        "handle": "@rhonnyesoaress",
+        "href": "https://github.com/rhonnyesoaress",
+        "ariaLabel": "GitHub de Rhonnye Wendell (abre em nova aba)"
+      },
+      {
+        "label": "Instagram",
+        "handle": "@rhonnyesoaress",
+        "href": "https://instagram.com/rhonnyesoaress",
+        "ariaLabel": "Instagram de Rhonnye Wendell (abre em nova aba)"
       }
     ],
     "location": "João Pessoa, PB · Brasil · Remoto",
@@ -545,5 +542,25 @@
   },
   "ui": {
     "langGroup": "Selecionar idioma"
+  },
+  "solar": {
+    "navLabel": "Navegação orbital das seções",
+    "pause": "Pausar rotação",
+    "resume": "Retomar rotação",
+    "reducedMotion": "Movimento reduzido",
+    "instruction": "Arraste para girar a vista. Clique num planeta para abrir a seção.",
+    "home": "Início",
+    "prev": "Seção anterior",
+    "next": "Próxima seção",
+    "close": "Voltar à vista geral",
+    "panelHint": "Seção aberta",
+    "hints": {
+      "sobre": "UFPB · Formação e trajetória",
+      "atuacao": "5 posições em produto, dados e IA",
+      "experiencia": "SUS-PB · BioInova",
+      "projetos": "NEO LIS · MapBiomas · LLMs",
+      "extensao": "IA Para Todos · Liga AWS",
+      "contato": "E-mail · LinkedIn · GitHub · Instagram"
+    }
   }
 }

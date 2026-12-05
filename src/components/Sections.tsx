@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, Copy, Menu, X } from 'lucide-react'
 import { useI18n, type Lang } from '../i18n'
 import { PROJECT_ROLES, useRole } from '../role'
-import { Section, Stack, wrap } from './ui'
+import { PanelCtx, Section, Stack, wrap } from './ui'
 
 const NAV = [
   ['about', 'sobre'], ['roles', 'atuacao'], ['experience', 'experiencia'],
@@ -12,18 +12,11 @@ const NAV = [
 export function Header() {
   const { t, ui, lang, set } = useI18n()
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('')
-  useEffect(() => {
-    const els = NAV.map(([, id]) => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
-    const io = new IntersectionObserver(es => {
-      for (const e of es) if (e.isIntersecting) setActive(e.target.id)
-    }, { rootMargin: '-96px 0px -60% 0px' })
-    els.forEach(e => io.observe(e))
-    const onScroll = () => {
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) setActive('contato')
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll) }
+  const [active, setActive] = useState(() => location.hash.slice(1))
+  useEffect(() => { // seção aberta no painel = item ativo (hashchange também é disparado ao abrir/fechar pela cena)
+    const f = () => setActive(location.hash.slice(1))
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
   }, [])
   useEffect(() => {
     if (!open) return
@@ -68,41 +61,17 @@ export function Header() {
   )
 }
 
-export function Hero() {
-  const { t } = useI18n()
-  const d = (ms: number) => ({ '--stagger-delay': `${ms}ms` }) as React.CSSProperties
-  const link = 'editorial-link inline-flex min-h-12 items-center text-ink-muted sm:min-h-8'
-  return (
-    <section id="inicio" aria-label={t.hero.name} className="scroll-mt-24 py-16 md:py-28 lg:py-32">
-      <div className={`${wrap} grid grid-cols-1 items-start gap-8 md:grid-cols-[1fr_auto] md:items-center md:gap-16`}>
-        <div className="min-w-0">
-          <div className="hero-stagger" style={d(0)}>
-            <h1 translate="no" className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-balance text-ink sm:text-5xl">{t.hero.name}</h1>
-            <p className="mt-4 max-w-[60ch] text-xl font-medium text-pretty text-ink">{t.hero.result}</p>
-          </div>
-          <div className="hero-stagger mt-8" style={d(120)}>
-            <a href="#projetos" className="btn-base btn-primary">{t.hero.ctaPrimary.label}</a>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 text-sm font-medium">
-              <a translate="no" className={link} href="https://github.com/rhonnyesoaress" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a translate="no" className={link} href="https://linkedin.com/in/rhonnye-wendell" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a className={link} href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
-            </div>
-          </div>
-        </div>
-        <div className="hero-stagger order-first md:order-none" style={d(60)}>
-          <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-surface-subtle outline outline-1 -outline-offset-1 outline-ink/10 sm:h-36 sm:w-36 md:h-40 md:w-40">
-            <img src="/linkedin.jpg" alt={t.hero.name} width={160} height={160} loading="eager" className="h-full w-full object-cover object-top" />
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 export function About() {
   const { t } = useI18n()
+  const inPanel = useContext(PanelCtx)
   return (
     <Section id="sobre" title={t.about.title} className="py-20 sm:py-24">
+      {inPanel && (
+        <div className="mt-2 flex items-center gap-4">
+          <img src="/linkedin.jpg" alt={t.hero.name} width={160} height={160} loading="eager" className="h-24 w-24 shrink-0 rounded-2xl object-cover object-top outline outline-1 -outline-offset-1 outline-ink/10 sm:h-32 sm:w-32" />
+          <p className="min-w-0 max-w-[60ch] text-base font-medium text-pretty text-ink">{t.hero.result}</p>
+        </div>
+      )}
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
           {t.about.paragraphs.map((p, i) => (
@@ -212,7 +181,7 @@ export function Projects() {
       <div role="group" aria-label={labels.filterLabel} className="mb-8 mt-6 flex flex-wrap gap-2">
         {opts.map(([id, label]) => (
           <button key={id || 'all'} type="button" aria-pressed={role === id} onClick={() => setRole(id)}
-            className={`min-h-12 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-[background-color,color,border-color,transform] duration-[120ms] ease-[var(--ease-out)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-8 ${role === id ? 'border-transparent bg-accent text-white' : 'border-border bg-canvas text-ink-muted hover:bg-surface-subtle hover:text-ink'}`}>
+            className={`min-h-12 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-[background-color,color,border-color,transform] duration-[120ms] ease-[var(--ease-out)] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 sm:min-h-8 ${role === id ? 'border-transparent bg-night text-white' : 'border-border-strong bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink'}`}>
             <span translate={id === 'ai-engineer' ? 'no' : undefined}>{label}</span> <span className="tabular-nums">({count(id)})</span>
           </button>
         ))}
@@ -221,7 +190,7 @@ export function Projects() {
         <div className="divide-y divide-border border-y border-border">
           {anchors.map((p, idx) => (
             <article key={p.id} className="min-w-0 py-6 sm:py-8">
-              <div className="grid grid-cols-1 items-baseline gap-4 md:grid-cols-[1fr_auto] md:gap-8">
+              <div className="project-head grid grid-cols-1 items-baseline gap-4 md:grid-cols-[1fr_auto] md:gap-8">
                 <div className="min-w-0">
                   <h3 translate={p.id === 'bioinova' ? undefined : 'no'} className={`font-display font-semibold text-balance text-ink ${idx === 0 ? 'text-2xl' : 'text-xl'}`}>{p.title}</h3>
                   <p className="mt-2 text-sm text-ink-muted">{p.kicker}</p>
@@ -307,12 +276,14 @@ export function Extension() {
 
 export function Skills() {
   const { t } = useI18n()
+  const inPanel = useContext(PanelCtx)
   return (
     <Section id="skills" title={t.skills.title}>
+      {inPanel && <h3 className="mt-6 border-t border-border pt-8 font-display text-2xl font-bold text-ink">{t.skills.title}</h3>}
       <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-3">
         {t.skills.groups.map(g => (
           <div key={g.name} className="min-w-0">
-            <h3 className="mb-4 border-b border-border pb-2 font-display text-xl font-semibold text-ink">{g.name}</h3>
+            <h4 className="mb-4 border-b border-border pb-2 font-display text-xl font-semibold text-ink">{g.name}</h4>
             <ul className="space-y-2 text-base text-ink-muted">
               {g.items.map(i => <li key={i}>{i}</li>)}
             </ul>
@@ -355,9 +326,9 @@ export function Contact() {
         <div className="min-w-0 border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
           <div className="divide-y divide-border">
             {t.contact.links.map(l => (
-              <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={row}>
+              <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.ariaLabel} className={row}>
                 <span translate="no">{l.label}</span>
-                <span translate="no" className="text-sm text-ink-muted">{l.label === 'GitHub' ? '@rhonnyesoaress' : '/in/rhonnye-wendell'}</span>
+                <span translate="no" className="text-sm text-ink-muted">{l.handle}</span>
               </a>
             ))}
           </div>
@@ -365,17 +336,5 @@ export function Contact() {
         </div>
       </div>
     </Section>
-  )
-}
-
-export function Footer() {
-  const { t } = useI18n()
-  return (
-    <footer className="border-t border-border bg-canvas py-8">
-      <div className={`${wrap} flex flex-col items-center justify-between gap-4 text-sm text-ink-muted sm:flex-row`}>
-        <p className="tabular-nums">{t.footer.rights}</p>
-        <a href="#inicio" className="editorial-link inline-flex min-h-12 items-center font-medium sm:min-h-8">{t.footer.backToTop}</a>
-      </div>
-    </footer>
   )
 }

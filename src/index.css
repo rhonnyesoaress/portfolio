@@ -19,23 +19,33 @@
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.45;
 
-  /* Paleta Verde-Pinho Cartográfico (única, sem cinza puro) */
+  /* Paleta Nordeste solar (spec v6 3.2): zero cinza puro, zero coral/rosa/roxo */
   --color-*: initial;
   --color-white: #ffffff;
-  --color-canvas: #f4f7f6;
-  --color-surface: #fbfdfc;
-  --color-surface-subtle: #e8f0ed;
-  --color-ink: #12211e;
-  --color-ink-muted: #425651;
-  --color-accent: #155d4e;
-  --color-accent-hover: #0f473b;
-  --color-border: oklch(0.24 0.025 170 / 0.12);
-  --color-border-strong: oklch(0.24 0.025 170 / 0.24);
+  --color-canvas: #f6f5f0;
+  --color-surface: #fcfbf8;
+  --color-surface-subtle: #eae8e1;
+  --color-space: #929baa; /* cinza de espaço da cena; ink sobre ele = 5.55:1 */
+  --color-ink: #19233d;
+  --color-ink-muted: #465270;
+  --color-night: #2b3a67;
+  --color-night-hover: #1f2b4f;
+  --color-accent: #2b3a67; /* links, foco, estado ativo */
+  --color-accent-hover: #1f2b4f;
+  --color-sun: #f5b700; /* superfície do botão primário (texto ink) */
+  --color-sun-hover: #dfa600;
+  --color-caju: #f06a1d; /* só ilustração; nunca como texto */
+  --color-sea: #12a38c; /* só ilustração; nunca como texto */
+  --color-border: oklch(0.27 0.045 262 / 0.14);
+  --color-border-strong: oklch(0.27 0.045 262 / 0.28);
 
   --shadow-floating:
-    0 0 0 1px oklch(0.24 0.025 170 / 0.10),
-    0 4px 12px -2px oklch(0.24 0.025 170 / 0.10),
-    0 16px 32px -8px oklch(0.24 0.025 170 / 0.12);
+    0 0 0 1px oklch(0.27 0.045 262 / 0.12),
+    0 4px 12px -2px oklch(0.27 0.045 262 / 0.12),
+    0 16px 32px -8px oklch(0.27 0.045 262 / 0.14);
+  /* sombras sólidas: só no painel e nos controles da cena (exceção do dono) */
+  --shadow-cartoon-panel: 4px 4px 0 0 var(--color-ink);
+  --shadow-cartoon-btn: 2px 2px 0 0 var(--color-ink);
 
   --radius-floating: 1rem;
   --radius-control: 0.5rem;
@@ -83,25 +93,25 @@ p, li { text-wrap: pretty; }
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; min-height: 48px; padding-inline: 24px;
   border-radius: var(--radius-control);
-  font-size: 1rem; font-weight: 500; line-height: 1.5; cursor: pointer;
+  font-size: 1rem; font-weight: 600; line-height: 1.5; cursor: pointer;
   transition-property: background-color, color, border-color, transform;
   transition-duration: var(--duration-press);
   transition-timing-function: var(--ease-out);
 }
 .btn-base:active:not(:disabled) { transform: scale(0.96); }
-.btn-primary { background-color: var(--color-accent); color: #ffffff; border: 1px solid transparent; }
-.btn-primary:active:not(:disabled) { background-color: var(--color-accent-hover); }
+.btn-primary { background-color: var(--color-sun); color: var(--color-ink); border: 1.5px solid var(--color-ink); }
+.btn-primary:active:not(:disabled) { background-color: var(--color-sun-hover); }
 .btn-secondary { background-color: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-border-strong); }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled) { background-color: var(--color-accent-hover); }
+  .btn-primary:hover:not(:disabled) { background-color: var(--color-sun-hover); }
   .btn-secondary:hover:not(:disabled) { background-color: var(--color-surface-subtle); }
 }
 
 .editorial-link {
-  color: var(--color-ink);
+  color: var(--color-night);
   text-decoration: underline;
-  text-decoration-color: var(--color-border-strong);
+  text-decoration-color: color-mix(in oklab, var(--color-night) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   transition-property: color, text-decoration-color;
@@ -110,12 +120,23 @@ p, li { text-wrap: pretty; }
 }
 @media (hover: hover) and (pointer: fine) {
   .editorial-link:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
+    color: var(--color-night-hover);
+    text-decoration-color: var(--color-night-hover);
     transition-duration: var(--duration-enter);
     transition-timing-function: var(--ease-out);
   }
 }
+
+.btn-cartoon {
+  background-color: var(--color-surface); color: var(--color-ink);
+  border: 1.5px solid var(--color-ink); border-radius: var(--radius-control); box-shadow: var(--shadow-cartoon-btn);
+  cursor: pointer;
+  transition-property: background-color, color, transform, box-shadow; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out);
+}
+.btn-cartoon[aria-pressed='true'] { background-color: var(--color-night); color: #ffffff; }
+@media (hover: hover) and (pointer: fine) { .btn-cartoon:hover:not(:disabled) { background-color: var(--color-sun); color: var(--color-ink); } }
+.btn-cartoon:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 0 var(--color-ink); }
+@media (prefers-reduced-motion: reduce) { .btn-cartoon:active:not(:disabled) { transform: none; } }
 
 .trace-summary { list-style: none; }
 .trace-summary::-webkit-details-marker { display: none; }
@@ -145,3 +166,121 @@ details[open] .trace-chevron {
   .btn-base:active:not(:disabled) { transform: none; }
   .trace-chevron { transition-duration: 0ms; }
 }
+
+/* ---------- Cena de entrada: sistema solar topográfico ---------- */
+.topo-body { display: block; overflow: visible; }
+.planet-rim { stroke: var(--color-ink); stroke-width: 1.5px; transition: stroke var(--duration-exit) var(--ease-in); }
+
+.solar-stage {
+  --k: 0.9375;
+  position: relative; width: 480px; height: 480px; flex: none;
+}
+@media (min-width: 1280px) { .solar-stage { --k: 1; width: 512px; height: 512px; } }
+@media (min-width: 768px) and (max-height: 760px) { .solar-stage { transform: scale(0.8); margin-block: -48px; } }
+
+.orbit-ring { stroke: var(--color-border); stroke-width: 1px; transition: stroke var(--duration-exit) var(--ease-in); }
+.orbit-ring[data-active='true'] { stroke: var(--color-accent); stroke-width: 1.5px; transition-duration: var(--duration-enter); transition-timing-function: var(--ease-out); }
+
+.solar-stage > .planet-link { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.orbit-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 10; transform: rotate(var(--start)); animation: orbit-cw var(--dur) linear infinite; }
+.orbit-arm[data-active='true'] { z-index: 20; }
+.orbit-offset { position: absolute; left: 0; top: 0; transform: translateX(calc(var(--radius) * var(--k) * 1px)); }
+.planet-upright { transform: rotate(calc(var(--start) * -1)); animation: orbit-ccw var(--dur) linear infinite; }
+.planet-upright > .planet-link { position: absolute; translate: -50% -50%; }
+
+@keyframes orbit-cw { from { transform: rotate(var(--start)); } to { transform: rotate(calc(var(--start) + 360deg)); } }
+@keyframes orbit-ccw { from { transform: rotate(calc(var(--start) * -1)); } to { transform: rotate(calc(var(--start) * -1 - 360deg)); } }
+
+.solar-stage[data-paused='true'] .orbit-arm,
+.solar-stage[data-paused='true'] .planet-upright,
+.solar-stage[data-interacting='true'] .orbit-arm,
+.solar-stage[data-interacting='true'] .planet-upright { animation-play-state: paused; }
+
+.planet-link {
+  display: flex; width: var(--hit, 48px); height: var(--hit, 48px);
+  align-items: center; justify-content: center; border-radius: 9999px;
+  transition-property: transform; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out);
+}
+.planet-link:active { transform: scale(0.96); }
+.planet-link:focus-visible { outline-offset: 4px; }
+.planet-link[data-active='true'] .planet-rim { stroke-width: 3px; }
+.planet-link:focus-visible .planet-rim { stroke-width: 3px; }
+
+.planet-label {
+  position: absolute; bottom: calc(100% + 2px); left: 50%; translate: -50% 0; padding: 0 2px;
+  font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #ffffff; white-space: nowrap; pointer-events: none;
+}
+.planet-link[data-active='true'] .planet-label, .planet-link:focus-visible .planet-label { text-decoration: underline; text-decoration-color: var(--color-sun); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.solar-stage > .planet-link { position: absolute; }
+
+.astro-row { transition-property: transform; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out); }
+.astro-row:active { transform: scale(0.98); }
+.astro-row:focus-visible .astro-title { color: var(--color-accent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .astro-row:hover .astro-title { color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-arm, .planet-upright { animation: none; }
+  .planet-link:active, .astro-row:active { transform: none; }
+}
+
+/* ---------- Cena solar 3D (three.js, carregada sob demanda) ---------- */
+.s3-wrap { position: absolute; inset: 0; isolation: isolate; }
+.s3-box { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.s3-box[data-drag='true'] { cursor: grabbing; }
+.scene-ui { }
+@media (min-width: 768px) {
+  .scene[data-open] .scene-ui, .scene[data-open] .s3-fallback { right: min(58%, 792px); }
+  .scene[data-open] .scene-ui { width: auto; max-width: none; margin: 0; }
+  .scene .orbit-ring { stroke: rgb(252 251 248 / 0.36); stroke-width: 12px; }
+  .scene .orbit-ring[data-active='true'] { stroke: rgb(245 183 0 / 0.55); stroke-width: 12px; }
+}
+.scene-panel {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background-color: var(--color-surface); color: var(--color-ink);
+  animation: panel-in var(--duration-enter) var(--ease-out);
+}
+@media (min-width: 768px) {
+  .scene-panel {
+    position: absolute; z-index: 20; inset: 24px 24px 24px auto; width: min(56%, 760px);
+    border: 1.5px solid var(--color-ink); border-radius: var(--radius-floating); box-shadow: var(--shadow-cartoon-panel); overflow: hidden;
+  }
+}
+@keyframes panel-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scene-panel { animation: none; } }
+/* o conteúdo reaproveitado das seções vira coluna única dentro do painel */
+.panel-body .grid { grid-template-columns: minmax(0, 1fr) !important; }
+.panel-body .project-head { row-gap: 0.25rem; } /* metadados do projeto logo abaixo do contexto, sem vão */
+.panel-body .grid > * { grid-column: auto !important; border-left-width: 0 !important; padding-left: 0 !important; }
+.s3-fallback { position: absolute; inset: 0; display: flex; }
+.s3-fallback[hidden] { display: none; }
+.s3-box { position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-enter, 240ms) var(--ease-out, ease-out); }
+.s3-box[data-ready='true'] { opacity: 1; }
+.s3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.s3-nav { position: absolute; inset: 0; pointer-events: none; }
+.s3-link {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 9999px;
+  pointer-events: none; will-change: transform; color: var(--color-ink);
+}
+.s3-link:focus-visible { outline: 2px solid var(--color-sun); outline-offset: 4px; box-shadow: 0 0 0 4px var(--color-ink); }
+.s3-label {
+  position: absolute; left: 50%; bottom: calc(100% + 6px + var(--lift, 0px)); translate: -50% 0; padding: 0 2px; background: transparent; border: 0;
+  font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.16em; text-transform: uppercase;
+  white-space: nowrap; color: #ffffff; pointer-events: none;
+  transition: transform var(--duration-exit) var(--ease-in);
+}
+.s3-link[data-active='true'] .s3-label, .s3-link[data-open='true'] .s3-label, .s3-link:focus-visible .s3-label {
+  transform: translateY(-2px); text-decoration: underline; text-decoration-color: var(--color-sun); text-decoration-thickness: 3px; text-underline-offset: 6px;
+  transition-duration: var(--duration-enter); transition-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) { .s3-label { transition: none; } .s3-link[data-active='true'] .s3-label, .s3-link[data-open='true'] .s3-label, .s3-link:focus-visible .s3-label { transform: none; } }
+.s3-tip {
+  position: absolute; left: 0; top: 0; z-index: 5000; opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 0.375rem 0.75rem; border-radius: 0.5rem; background-color: var(--color-ink); color: var(--color-canvas);
+  font-size: 0.875rem; line-height: 1.4; transition: opacity 120ms ease;
+}
+
+.scene[data-open] .scene-hint { display: none; }
+@media (min-width: 768px) { .scene[data-open] .scene-head { opacity: 0; pointer-events: none; } } /* painel aberto: a vista fica só com os planetas */

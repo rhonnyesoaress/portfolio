@@ -31,8 +31,8 @@ function initial(): Lang {
 
 // Rótulos de interface que não vêm dos JSON de conteúdo
 export const UI = {
-  pt: { skip: 'Pular para o conteúdo', nav: 'Principal', menu: 'Abrir menu', closeMenu: 'Fechar menu' },
-  en: { skip: 'Skip to content', nav: 'Main', menu: 'Open menu', closeMenu: 'Close menu' },
+  pt: { skip: 'Pular para a cena', nav: 'Principal', menu: 'Abrir menu', closeMenu: 'Fechar menu' },
+  en: { skip: 'Skip to the scene', nav: 'Main', menu: 'Open menu', closeMenu: 'Close menu' },
 } as const
 
 const Ctx = createContext<{ lang: Lang; t: Content; ui: (typeof UI)[Lang]; toggle: () => void; set: (l: Lang) => void } | null>(null)

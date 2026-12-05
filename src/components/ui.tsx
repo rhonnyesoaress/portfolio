@@ -1,8 +1,12 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+
+// Dentro do painel da cena, o título e o id ficam no cabeçalho do painel (evita ids duplicados)
+export const PanelCtx = createContext(false)
 
 export const wrap = 'mx-auto max-w-5xl px-4 sm:px-6 lg:px-8'
 
 export function Section({ id, title, className = 'py-16', children }: { id: string; title: string; className?: string; children: ReactNode }) {
+  if (useContext(PanelCtx)) return <div className="px-4 pb-10 pt-2 sm:px-8">{children}</div>
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-24 border-t border-border ${className}`}>
       <div className={wrap}>
