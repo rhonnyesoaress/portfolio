@@ -65,7 +65,7 @@ export default function ScenePanel({ id, onGo, onClose }: { id: AstroId; onGo: (
           <span aria-hidden="true" className="mt-2 block h-1.5 w-12 rounded-full border border-ink" style={{ backgroundColor: barColor }} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={onClose} aria-label={t.solar.home} className="btn-cartoon inline-flex min-h-12 items-center gap-2 px-4 text-sm font-semibold md:min-h-10">
+          <button type="button" onClick={onClose} aria-label={t.solar.home} className="btn-cartoon hidden min-h-12 items-center gap-2 px-4 text-sm font-semibold md:inline-flex md:min-h-10">
             <House className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden /><span className="hidden sm:inline">{t.solar.home}</span>
           </button>
           <button type="button" className={btn} aria-label={`${t.solar.prev}: ${nav[ALL_ASTROS[IDS.indexOf(prev)].navKey]}`} onClick={() => onGo(prev)}>

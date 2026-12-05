@@ -252,7 +252,7 @@ details[open] .trace-chevron {
 @media (prefers-reduced-motion: reduce) { .scene-panel { animation: none; } }
 /* o conteúdo reaproveitado das seções vira coluna única dentro do painel */
 .panel-body .grid { grid-template-columns: minmax(0, 1fr) !important; }
-.tech-grid, .panel-body .tech-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)) !important; }
+.tech-grid, .panel-body .tech-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)) !important; }
 .panel-body .project-head { row-gap: 0.25rem; } /* metadados do projeto logo abaixo do contexto, sem vão */
 .panel-body .grid > * { grid-column: auto !important; border-left-width: 0 !important; padding-left: 0 !important; }
 .s3-fallback { position: absolute; inset: 0; display: flex; }
