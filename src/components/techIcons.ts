@@ -1,6 +1,6 @@
 import {
   siApacheairflow, siC, siCloudflare, siCss, siDocker, siFlask, siGithub, siGoogleearthengine, siHtml5, siJavascript, siJinja, siJson,
-  siJupyter, siKubernetes, siLinux, siMysql, siNeon, siNumpy, siOllama, siPandas, siPlotly, siPostgresql, siPydantic, siPython,
+  siJupyter, siKubernetes, siLinux, siNeon, siNumpy, siOllama, siPandas, siPlotly, siPostgresql, siPydantic, siPython,
   siScikitlearn, siTensorflow, siUptimekuma, type SimpleIcon,
 } from 'simple-icons'
 
@@ -8,7 +8,7 @@ import {
 const LOGOS: [string, SimpleIcon][] = [
   ['Python', siPython], ['JavaScript', siJavascript], ['C', siC], ['HTML', siHtml5], ['CSS', siCss],
   ['Flask', siFlask], ['Jinja', siJinja], ['APIs REST/JSON', siJson], ['REST/JSON APIs', siJson],
-  ['PostgreSQL', siPostgresql], ['MySQL', siMysql], ['Neon', siNeon],
+  ['PostgreSQL', siPostgresql], ['Neon', siNeon],
   ['Pandas', siPandas], ['NumPy', siNumpy], ['Google Earth Engine', siGoogleearthengine], ['Jupyter', siJupyter], ['Plotly', siPlotly],
   ['Scikit-learn', siScikitlearn], ['TensorFlow', siTensorflow], ['Ollama', siOllama], ['Pydantic', siPydantic],
   ['Git/GitHub', siGithub], ['Docker', siDocker], ['Linux', siLinux], ['Cloudflare', siCloudflare], ['Uptime Kuma', siUptimekuma],
@@ -17,7 +17,7 @@ const LOGOS: [string, SimpleIcon][] = [
 
 // Logos que não existem no Simple Icons: arquivos em public/logos/tech (Devicon MIT, Wikimedia e avatares oficiais)
 const IMAGES: Record<string, string> = {
-  Java: 'java.svg', Matplotlib: 'matplotlib.svg', 'AWS (Cloud Practitioner)': 'aws.svg', 'Azure Data Factory': 'adf.svg',
+  Java: 'java.svg', MySQL: 'mysql.svg', Matplotlib: 'matplotlib.svg', 'AWS (Cloud Practitioner)': 'aws.svg', 'Azure Data Factory': 'adf.svg',
   'Power BI': 'powerbi.svg', XGBoost: 'xgboost.webp', Meltano: 'meltano.webp', Embulk: 'embulk.webp',
 }
 

@@ -288,7 +288,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     // distância da câmera para a cena inteira caber na vista padrão
     function fit() {
       if (!W || !H) return
-      const padX = Math.max(28, W * 0.04), padY = Math.max(40, H * 0.1)
+      const padX = Math.max(28, W * 0.04), padY = H < 500 ? H * 0.17 : Math.max(40, H * 0.1) // tela baixa (celular deitado): folga p/ título e rodapé
       let d = 60
       const sv = { ...cur }
       for (let k = 0; k < 6; k++) {
@@ -430,7 +430,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
         bd.pr = Math.abs((v3.x * 0.5 + 0.5) * W - bd.px)
         const el = linkRefs.current[bd.spec.id]
         if (el) {
-          const size = Math.max(40, bd.pr * 2)
+          const size = Math.max(44, bd.pr * 2) // área de toque mínima de 44 px
           const sz = `${size.toFixed(1)}px`
           if (lastSize[bd.spec.id] !== sz) { lastSize[bd.spec.id] = sz; el.style.width = el.style.height = sz }
           el.style.setProperty('--lift', bd.spec.ring ? `${(bd.pr * 0.75).toFixed(1)}px` : bd.spec.id === 'atuacao' || bd.spec.id === 'extensao' || bd.spec.id === 'competencias' ? `${(bd.pr * 0.45).toFixed(1)}px` : bd.spec.id === 'experiencia' ? `${(bd.pr * 0.25).toFixed(1)}px` : bd.spec.id === 'contato' ? `${(bd.pr * 0.85).toFixed(1)}px` : bd.corona ? `${(bd.pr * 0.4).toFixed(1)}px` : '0px')
@@ -529,7 +529,7 @@ export default function SolarEntry3D({ stopped, reduced, open, onOpen, onReady, 
     const hit = (x: number, y: number): AstroId | null => {
       let best: Body | null = null
       for (const bd of bodies) {
-        const rad = Math.max(bd.pr * (bd.spec.ring ? 1.9 : 1.08), 16)
+        const rad = Math.max(bd.pr * (bd.spec.ring ? 1.9 : 1.08), 22) // diâmetro mínimo de 44 px para o toque
         const lr = linkRefs.current[bd.spec.id]?.firstElementChild?.getBoundingClientRect(), br = box.getBoundingClientRect()
         const inLabel = !!lr && x >= lr.left - br.left - 4 && x <= lr.right - br.left + 4 && y >= lr.top - br.top - 4 && y <= lr.bottom - br.top + 4
         if ((inLabel || Math.hypot(bd.px - x, bd.py - y) <= rad) && (!best || bd.depth < best.depth)) best = bd

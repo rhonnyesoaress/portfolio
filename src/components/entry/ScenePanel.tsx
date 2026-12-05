@@ -34,9 +34,11 @@ export default function ScenePanel({ id, onGo, onClose }: { id: AstroId; onGo: (
       if (e.key === 'Tab') { // foco preso no painel (modal em todas as telas)
         const els = [...ref.current!.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(el => el.offsetParent !== null)
         if (!els.length) return
-        const a = document.activeElement
-        if (e.shiftKey && (a === els[0] || a === titleRef.current)) { e.preventDefault(); els[els.length - 1].focus() }
-        else if (!e.shiftKey && a === els[els.length - 1]) { e.preventDefault(); els[0].focus() }
+        // o painel decide sempre o próximo foco: nunca escapa para os planetas ou o rodapé atrás dele
+        e.preventDefault()
+        const i = els.indexOf(document.activeElement as HTMLElement)
+        const next = i < 0 ? (e.shiftKey ? els.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + els.length) % els.length
+        els[next].focus()
       }
     }
     document.addEventListener('keydown', k)
@@ -49,22 +51,22 @@ export default function ScenePanel({ id, onGo, onClose }: { id: AstroId; onGo: (
   const onBodyClick = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest('a[href^="#"]')
     const h = a?.getAttribute('href')?.slice(1)
-    if (h && isAstroId(h)) { e.preventDefault(); onGo(h) }
+    if (h && isAstroId(h)) { e.preventDefault(); onGo(h); requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })) } // teclado não perde o lugar
   }
-  const btn = 'btn-cartoon inline-flex h-12 w-12 items-center justify-center md:h-10 md:w-10'
+  const btn = 'btn-cartoon inline-flex h-11 w-11 items-center justify-center md:h-10 md:w-10'
 
   return (
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="panel-title" className="scene-panel">
-      <div className="flex items-center justify-between gap-4 border-b border-border bg-surface px-6 pb-6 pt-6 sm:px-8 sm:pt-8">
-        <button type="button" onClick={onClose} aria-label={t.solar.close} className="btn-cartoon inline-flex h-12 w-12 shrink-0 items-center justify-center md:hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 pb-5 pt-5 sm:gap-4 sm:px-8 sm:pb-6 sm:pt-8">
+        <button type="button" onClick={onClose} aria-label={t.solar.close} className="btn-cartoon inline-flex h-11 w-11 shrink-0 items-center justify-center md:hidden">
           <ArrowLeft className="h-5 w-5" strokeWidth={2.25} aria-hidden />
         </button>
         <div className="min-w-0 flex-1">
-          <h2 id="panel-title" ref={titleRef} tabIndex={-1} style={{ outline: 'none' }} className="font-display text-2xl font-bold leading-[1.12] text-ink outline-none md:text-4xl md:tracking-[-0.02em]">{title}</h2>
+          <h2 id="panel-title" ref={titleRef} tabIndex={-1} style={{ outline: 'none' }} className="break-words font-display text-[1.3125rem] font-bold leading-[1.12] text-ink outline-none sm:text-2xl md:text-3xl lg:text-4xl lg:tracking-[-0.02em]">{title}</h2>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={onClose} aria-label={t.solar.home} className="btn-cartoon hidden min-h-12 items-center gap-2 px-4 text-sm font-semibold md:inline-flex md:min-h-10">
-            <House className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden /><span className="hidden sm:inline">{t.solar.home}</span>
+            <House className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden /><span className="hidden lg:inline">{t.solar.home}</span>
           </button>
           <button type="button" className={btn} aria-label={`${t.solar.prev}: ${nav[ALL_ASTROS[IDS.indexOf(prev)].navKey]}`} onClick={() => onGo(prev)}>
             <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden />

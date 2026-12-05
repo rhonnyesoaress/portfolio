@@ -46,6 +46,7 @@ export default function SolarEntry() {
   const [active, setActive] = useState<AstroId | null>(null)
   const [open, setOpen] = useState<AstroId | null>(null)
   const nav = t.nav as Record<string, string>
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches // celular/tablet: "Toque" em vez de "Clique"
   const stopped = reduced // sem botão de pausa: só para com movimento reduzido do sistema
   const { on: want3d, fail } = use3D()
 
@@ -84,7 +85,7 @@ export default function SolarEntry() {
 
   return (
     <section id="inicio" tabIndex={-1} aria-labelledby="solar-heading" data-open={open ?? undefined}
-      className={`scene relative min-h-svh outline-none md:h-[max(34rem,100svh)] md:overflow-hidden ${want3d ? 'h-svh overflow-hidden bg-space' : 'bg-canvas md:bg-space'}`}>
+      className={`scene relative min-h-svh outline-none md:h-svh md:overflow-clip ${want3d ? 'h-svh overflow-clip bg-space' : 'bg-canvas md:bg-space'}`}>
       <div className={`s3-wrap ${want3d ? 'block' : 'hidden md:block'}`}>
         {want3d && (
           <Suspense fallback={null}>
@@ -127,7 +128,7 @@ export default function SolarEntry() {
         {!want3d && <AstroList className="my-8 md:hidden" onPick={openAstro} />}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-border pt-4 md:pointer-events-none md:border-ink/20">
           <div data-dot-mask className="hidden flex-wrap items-center gap-4 md:flex md:pointer-events-auto">
-            <p className="scene-hint max-w-[52ch] text-sm font-medium text-ink">{t.solar.instruction}</p>
+            <p className="scene-hint max-w-[52ch] text-sm font-medium text-ink">{touch ? t.solar.instructionTouch : t.solar.instruction}</p>
           </div>
           <div data-dot-mask className="pointer-events-auto flex items-center gap-4">
             <LangSwitch />

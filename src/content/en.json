@@ -283,7 +283,7 @@
       {
         "id": "ai-engieneer",
         "featured": true,
-        "title": "ai-engieneer",
+        "title": "AI Engineer",
         "kicker": "AI Engineer · ongoing studies",
         "description": "LLM experiments in Python. I call a local model (Llama 3.2 via Ollama) and a cloud model (Gemini) through the same OpenAI-compatible request format, with streamed responses, token usage tracking and per-provider cost calculation. In another script, I ask the model for JSON output following a Pydantic schema and validate the response before using it.",
         "tags": [
@@ -584,7 +584,8 @@
       "projetos": "NEO LIS · MapBiomas · LLMs",
       "competencias": "Python · SQL · Docker · AI",
       "extensao": "IA Para Todos · AWS Group",
-      "contato": "Email · LinkedIn · GitHub · Instagram"
-    }
+      "contato": "E-mail · LinkedIn · GitHub · Instagram"
+    },
+    "instructionTouch": "Drag to rotate the view. Tap a planet to open its section."
   }
 }

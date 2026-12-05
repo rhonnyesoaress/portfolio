@@ -42,7 +42,7 @@ export function About() {
             <dl className="mt-4 space-y-4">
               {t.education.items.map(e => (
                 <div key={e.degree} className="flex items-center gap-4">
-                  <img src={e.institution.includes('IFPB') ? '/logos/ifpb.svg' : '/logos/ufpb.svg'} alt="" width={48} height={56} loading="lazy" decoding="async" className="h-14 w-12 shrink-0 object-contain" />
+                  <img src={e.institution.includes('IFPB') ? '/logos/ifpb-simbolo.svg' : '/logos/ufpb.svg'} alt="" width={48} height={56} loading="lazy" decoding="async" className="h-14 w-12 shrink-0 object-contain" />
                   <div className="min-w-0">
                     <dt className="text-base font-medium text-ink">{e.degree}</dt>
                     <dd className="text-sm text-ink-muted"><span translate="no">{e.institution}</span> · <span className="whitespace-nowrap">{e.location}</span></dd>
@@ -77,7 +77,7 @@ export function Roles() {
       <p className="mt-2 max-w-[60ch] text-base text-pretty text-ink-muted">{t.roles.subtitle}</p>
       <ul className="mt-8 divide-y divide-border border-y border-border">
         {t.roles.items.map(r => (
-          <li key={r.id} className="grid grid-cols-1 items-baseline gap-2 py-4 sm:py-6 md:grid-cols-[208px_1fr_auto] md:gap-8">
+          <li key={r.id} className="grid grid-cols-1 items-baseline gap-2 py-4 sm:py-6 md:grid-cols-[208px_1fr_auto] md:gap-x-8">
             <h3 translate={r.id === 'ai-engineer' ? 'no' : undefined} className="font-display text-xl font-semibold text-ink">{r.title}</h3>
             <div className="min-w-0">
               <p className="max-w-[60ch] text-base text-pretty text-ink-muted">{r.summary}</p>
@@ -178,7 +178,7 @@ export function Projects() {
                 <summary aria-label={`${labels.inspect}: ${p.title}`} className="trace-summary inline-flex min-h-12 cursor-pointer select-none items-center gap-2 text-sm font-medium text-accent hover:text-accent-hover sm:min-h-8">
                   {labels.inspect}<ChevronDown className="trace-chevron h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
                 </summary>
-                <div className="mt-4 space-y-6 border-t border-border pt-4">
+                <div className="mt-4 space-y-6">
                   <ol className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${p.trace!.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
                     {p.trace!.map(s => (
                       <li key={s.label} className="min-w-0 border-t-2 border-border-strong pt-2">

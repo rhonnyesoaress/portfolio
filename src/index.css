@@ -251,8 +251,15 @@ details[open] .trace-chevron {
 /* o conteúdo reaproveitado das seções vira coluna única dentro do painel */
 .panel-body .grid { grid-template-columns: minmax(0, 1fr) !important; }
 .tech-grid, .panel-body .tech-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)) !important; }
+/* telas baixas (celular deitado): título e rodapé compactos para a cena caber */
+@media (max-height: 500px) {
+  .scene-head h1 { font-size: 1.625rem; }
+  .scene-head p { margin-top: 0.125rem; font-size: 0.9375rem; }
+  .scene-ui { padding-top: 0.875rem !important; padding-bottom: 0.75rem !important; }
+}
+.panel-body > div > :first-child { margin-top: 1rem !important; border-top-width: 0 !important; padding-top: 0 !important; }
 .panel-body .project-head { row-gap: 0.25rem; } /* metadados do projeto logo abaixo do contexto, sem vão */
-.panel-body .grid > * { grid-column: auto !important; border-left-width: 0 !important; padding-left: 0 !important; }
+.panel-body .grid:not(.tech-grid) > * { grid-column: auto !important; border-left-width: 0 !important; padding-left: 0 !important; }
 .s3-fallback { position: absolute; inset: 0; display: flex; }
 .s3-fallback[hidden] { display: none; }
 .s3-box { position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-enter, 240ms) var(--ease-out, ease-out); }
